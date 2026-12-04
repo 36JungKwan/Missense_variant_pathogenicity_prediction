@@ -6,7 +6,7 @@ import logging
 import threading
 import time
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 from sqlalchemy.dialects.postgresql import insert as pg_insert
@@ -36,6 +36,7 @@ from app.services.feature_pipeline import (
     lookup_spliceai,
     refresh_imputed_geometry,
 )
+from app.core.feature_catalog import tabular_values
 from app.services.sequence_service import validate_coordinates
 from app.services.vep_runner import VepRecord, annotate_variants, ensure_missense
 
@@ -250,8 +251,10 @@ def _sota_warnings(annotation: dict) -> List[str]:
 def _response(
     variant: Variant, prediction: Prediction, loaded: LoadedModel, mask: int,
     is_cache_hit: bool, started: float, warnings: List[str], timings: Dict[str, int],
+    raw_features: Optional[Dict[str, Any]] = None,
 ) -> SingleVariantResponse:
     return SingleVariantResponse(
+        tabular_features=tabular_values(raw_features),
         variant_id=variant.variant_id,
         gene=variant.gene or "UNKNOWN",
         consequence=_display_consequence(variant),
@@ -310,7 +313,8 @@ def run_single_variant_inference(
                     cache_state = "hit"
                     annotation = feature_row.annotation or {}
                     warnings = list(annotation.get("warnings", [])) + _sota_warnings(annotation)
-                    return _response(variant, cached, loaded, mask, True, started, warnings, timings)
+                    return _response(variant, cached, loaded, mask, True, started, warnings, timings,
+                                     raw_features=feature_row.raw_features)
 
             # 2) Đặc trưng: đọc lại từ PostgreSQL nếu đã trích xuất, nếu không chạy VEP + Foundation Models.
             if feature_row is None or variant is None:
@@ -341,7 +345,8 @@ def run_single_variant_inference(
                 _upsert(db, Prediction, values, ["variant_id", "ablation_mask"])
                 db.commit()
 
-            return _response(variant, Prediction(**values), loaded, mask, False, started, warnings, timings)
+            return _response(variant, Prediction(**values), loaded, mask, False, started, warnings, timings,
+                             raw_features=features.raw)
         except Exception as exc:
             cache_state = f"error({getattr(exc, 'error_code', type(exc).__name__)})"
             raise

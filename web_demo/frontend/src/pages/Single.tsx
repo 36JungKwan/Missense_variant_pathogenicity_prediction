@@ -22,6 +22,8 @@ import { Switch } from "@/components/ui/switch"
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { FeatureAblationPanel } from "@/components/ablation/FeatureAblationPanel"
+import { TabularFeaturesCard } from "@/components/variant/TabularFeaturesCard"
+import { useFeatureCatalog } from "@/lib/features"
 import mockData from "@/mock/mockData.json"
 import {
   FULL_ABLATION,
@@ -221,6 +223,7 @@ export const Single: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const requestSeq = useRef(0)
+  const featureCatalog = useFeatureCatalog()
 
   const runInference = useCallback(
     async (variantId: string, state: AblationState, cache: boolean) => {
@@ -728,6 +731,17 @@ export const Single: React.FC = () => {
               </div>
             </CardContent>
           </Card>
+        </div>
+      )}
+
+      {/* ===== 28 đặc trưng dạng bảng của biến thể (giá trị gốc + ý nghĩa) ===== */}
+      {currentResult?.tabular_features && !errorMessage && (
+        <div className={`transition-opacity duration-300 ${isLoading ? "opacity-40 pointer-events-none" : "opacity-100"}`}>
+          <TabularFeaturesCard
+            catalog={featureCatalog}
+            values={currentResult.tabular_features}
+            usedByModel={maskToAblationState(resultMask).bioGeomFeatures}
+          />
         </div>
       )}
     </div>

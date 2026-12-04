@@ -8,7 +8,7 @@ export const IgModalityBars: React.FC<{ modalities: IgModality[] }> = ({ modalit
   const totalAbs = modalities.reduce((sum, m) => sum + Math.abs(m.signed), 0) || 1
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-[minmax(0,10rem)_1fr_5.5rem] items-center gap-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+      <div className="grid grid-cols-[minmax(0,12rem)_1fr_5.5rem] items-center gap-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
         <span>Branch</span>
         <div className="flex justify-between"><span>&larr; Benign</span><span>Pathogenic &rarr;</span></div>
         <span className="text-right">Signed IG</span>
@@ -19,7 +19,7 @@ export const IgModalityBars: React.FC<{ modalities: IgModality[] }> = ({ modalit
         return (
           <div
             key={m.modality}
-            className="grid grid-cols-[minmax(0,10rem)_1fr_5.5rem] items-center gap-3 text-xs"
+            className="grid grid-cols-[minmax(0,12rem)_1fr_5.5rem] items-center gap-3 text-xs"
             title={`Sum of |IG| over all inputs of this branch: ${m.absolute.toFixed(3)}`}
           >
             <span className="truncate font-medium text-slate-700">{MODALITY_LABEL[m.modality]}</span>

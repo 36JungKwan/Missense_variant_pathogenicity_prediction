@@ -1,19 +1,20 @@
-import React, { useState, useEffect, useRef, useMemo } from "react"
+import React, { useState, useEffect, useRef, useMemo, useCallback } from "react"
 import { useBlocker, useNavigate } from "react-router-dom"
 import {
   Play,
   Square,
   Activity,
-  AlertTriangle,
   FileDigit,
   Database,
   ShieldAlert,
   CheckCircle2,
   ListFilter,
-  BarChart3,
   Download,
   UploadCloud,
+  ChevronLeft,
   ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
   Loader2,
   Timer,
 } from "lucide-react"
@@ -22,6 +23,7 @@ import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { Badge } from "@/components/ui/badge"
 import { FeatureAblationPanel } from "@/components/ablation/FeatureAblationPanel"
+import { ResultsTable, type SortState } from "@/components/batch/ResultsTable"
 import { ablationStateToMask, countActiveModules, normalizeAblationState } from "@/lib/ablation"
 import {
   Table,
@@ -32,14 +34,19 @@ import {
   TableRow,
 } from "@/components/ui/table"
 
-import { BatchVariant, AblationState, RejectedVariant } from "@/types"
+import { BatchVariant, AblationState, FeatureMeta, RejectedVariant } from "@/types"
 import { createVcfStreamService, BatchStreamEvent } from "@/services/api"
+import { useFeatureCatalog } from "@/lib/features"
 
 const STORAGE_KEY = "trimvpp_batch_state"
 const ACCEPTED_EXTENSIONS = [".vcf", ".csv", ".txt", ".parquet", ".xlsx"]
 const ACCEPT_ATTR = ACCEPTED_EXTENSIONS.join(",")
 /** Bảng chỉ vẽ N dòng mới nhất cho nhẹ; CSV xuất đủ toàn bộ kết quả. */
 const TABLE_ROW_LIMIT = 500
+/** Số dòng mỗi trang của bảng kết quả. */
+const PAGE_SIZE = 100
+/** Chu kỳ đưa kết quả đang gom vào bảng (ms). */
+const FLUSH_INTERVAL_MS = 300
 const LEAVE_WARNING = "Batch screening is still running. Leaving this page will stop it. Leave anyway?"
 
 const currentTimeMs = () => Date.now()
@@ -53,14 +60,55 @@ function formatDuration(ms: number): string {
   return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`
 }
 
+/** Gộp các kết quả còn trong bộ đệm vào bản lưu (khi rời trang giữa hai lần cập nhật). */
+function mergePending(
+  snapshot: { streamedVariants: BatchVariant[] } & Record<string, unknown>,
+  pending: { accepted: BatchVariant[]; rejected: RejectedVariant[] },
+): { streamedVariants: BatchVariant[] } & Record<string, unknown> {
+  if (pending.accepted.length === 0 && pending.rejected.length === 0) return snapshot
+  const stats = snapshot.stats as { totalProcessed: number; missenseAccepted: number; nonMissenseRejected: number } | undefined
+  return {
+    ...snapshot,
+    streamedVariants: [...pending.accepted.slice().reverse(), ...snapshot.streamedVariants],
+    rejectedVariants: [...((snapshot.rejectedVariants as RejectedVariant[] | undefined) ?? []), ...pending.rejected],
+    stats: stats && {
+      totalProcessed: stats.totalProcessed + pending.accepted.length + pending.rejected.length,
+      missenseAccepted: stats.missenseAccepted + pending.accepted.length,
+      nonMissenseRejected: stats.nonMissenseRejected + pending.rejected.length,
+    },
+  }
+}
+
+/**
+ * Dạng lưu gọn của các dòng kết quả: 28 đặc trưng ghi thành mảng số theo thứ tự `featureKeys` (một lần cho cả bản lưu)
+ * thay vì lặp tên khoá ở mỗi dòng, để vài nghìn dòng vẫn vừa dung lượng sessionStorage.
+ */
+type StoredVariant = Omit<BatchVariant, "features"> & { f?: (number | null)[] }
+
+function packVariants(rows: BatchVariant[]): { featureKeys: string[]; rows: StoredVariant[] } {
+  const featureKeys = Object.keys(rows.find((v) => v.features)?.features ?? {})
+  return {
+    featureKeys,
+    rows: rows.map(({ features, ...rest }) => (features ? { ...rest, f: featureKeys.map((k) => features[k] ?? null) } : rest)),
+  }
+}
+
+function unpackVariants(saved: { streamedVariants?: StoredVariant[]; featureKeys?: string[] } | null): BatchVariant[] {
+  const keys = saved?.featureKeys ?? []
+  return (saved?.streamedVariants ?? []).map(({ f, ...rest }) =>
+    f ? { ...rest, features: Object.fromEntries(keys.map((k, i) => [k, f[i] ?? null])) } : (rest as BatchVariant)
+  )
+}
+
 /** Lưu trạng thái trang vào sessionStorage; vượt dung lượng thì chỉ giữ các dòng mới nhất. */
 function saveSnapshot(snapshot: { streamedVariants: BatchVariant[] } & Record<string, unknown>): void {
+  const { featureKeys, rows } = packVariants(snapshot.streamedVariants)
   try {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot))
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ ...snapshot, featureKeys, streamedVariants: rows }))
   } catch {
     try {
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
-        ...snapshot, streamedVariants: snapshot.streamedVariants.slice(0, TABLE_ROW_LIMIT),
+        ...snapshot, featureKeys, streamedVariants: rows.slice(0, TABLE_ROW_LIMIT),
       }))
     } catch {
       // bộ nhớ bị chặn: bỏ qua, trang vẫn chạy bình thường
@@ -128,7 +176,8 @@ export const Batch: React.FC = () => {
     }
     return null
   }
-  const savedState = loadSavedState()
+  // Chỉ đọc một lần khi mở trang (bản lưu có thể vài MB; đọc lại ở mỗi lần vẽ làm trang chậm).
+  const [savedState] = useState(loadSavedState)
 
   // --- 2. States ---
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
@@ -146,8 +195,7 @@ export const Batch: React.FC = () => {
     nonMissenseRejected: 0
   })
 
-  const [streamedVariants, setStreamedVariants] = useState<BatchVariant[]>(savedState?.streamedVariants || [])
-  const [dangerQueue, setDangerQueue] = useState<BatchVariant[]>(savedState?.dangerQueue || [])
+  const [streamedVariants, setStreamedVariants] = useState<BatchVariant[]>(() => unpackVariants(savedState))
   const [rejectedVariants, setRejectedVariants] = useState<RejectedVariant[]>(savedState?.rejectedVariants || [])
   const [timeline, setTimeline] = useState<ChunkTimeline | null>(null)
 
@@ -164,14 +212,24 @@ export const Batch: React.FC = () => {
   const [startedAt, setStartedAt] = useState<number | null>(null)
   const [now, setNow] = useState<number>(currentTimeMs)
   const [newestId, setNewestId] = useState<number | null>(null)
+  // Sắp xếp bảng kết quả theo một cột số (null = mới nhất trước)
+  const [sort, setSort] = useState<SortState>(null)
+  const [page, setPage] = useState<number>(0)
+  const featureCatalog = useFeatureCatalog()
 
   const streamServiceRef = useRef<{ cancel: () => void } | null>(null)
+  // Kết quả nhận từ stream được gom lại rồi đưa vào state khoảng 3 lần mỗi giây: với hàng nghìn biến thể,
+  // vẽ lại bảng 37 cột sau từng sự kiện làm trình duyệt đọc stream chậm và kéo chậm cả backend.
+  const pendingRef = useRef<{ accepted: BatchVariant[]; rejected: RejectedVariant[]; progress: number | null }>(
+    { accepted: [], rejected: [], progress: null }
+  )
+  const flushTimerRef = useRef<number | null>(null)
   // Trạng thái mới nhất, để ghi ngay khi rời trang (bản ghi gộp bên dưới có thể chưa kịp chạy).
   const latestSnapshotRef = useRef<Parameters<typeof saveSnapshot>[0] | null>(null)
 
   // --- 3. Lưu State vào SessionStorage (gộp ghi khi đang stream để không serialize hàng nghìn dòng mỗi sự kiện) ---
   useEffect(() => {
-    const snapshot = { progress, stats, streamedVariants, dangerQueue, rejectedVariants, ablation, runMask }
+    const snapshot = { progress, stats, streamedVariants, rejectedVariants, ablation, runMask }
     latestSnapshotRef.current = snapshot
     if (!isStreaming) {
       saveSnapshot(snapshot)
@@ -179,7 +237,7 @@ export const Batch: React.FC = () => {
     }
     const timer = window.setTimeout(() => saveSnapshot(snapshot), 1500)
     return () => window.clearTimeout(timer)
-  }, [progress, stats, streamedVariants, dangerQueue, rejectedVariants, ablation, runMask, isStreaming])
+  }, [progress, stats, streamedVariants, rejectedVariants, ablation, runMask, isStreaming])
 
   // Đồng hồ thời gian đã chạy
   useEffect(() => {
@@ -216,15 +274,45 @@ export const Batch: React.FC = () => {
   useEffect(() => {
     const service = streamServiceRef
     const latest = latestSnapshotRef
+    const pending = pendingRef
+    const timer = flushTimerRef
     return () => {
       if (service.current) {
         service.current.cancel()
       }
-      if (latest.current) saveSnapshot(latest.current)
+      if (timer.current !== null) window.clearTimeout(timer.current)
+      if (latest.current) saveSnapshot(mergePending(latest.current, pending.current))
     }
   }, [])
 
   const activeToggleCount = useMemo(() => countActiveModules(ablation), [ablation])
+
+  // 28 cột đặc trưng: theo danh mục của backend; nếu chưa tải được thì lấy tên khoá từ dữ liệu.
+  const featureColumns: FeatureMeta[] = useMemo(() => {
+    if (featureCatalog.length > 0) return featureCatalog
+    const keys = Object.keys(streamedVariants.find((v) => v.features)?.features ?? {})
+    return keys.map((key) => ({ key, name: key, short: key, group: "Features", kind: "score" as const, description: "" }))
+  }, [featureCatalog, streamedVariants])
+
+  // Sắp xếp toàn bộ kết quả (không chỉ phần đang hiển thị); giá trị thiếu luôn nằm cuối.
+  const sortedVariants = useMemo(() => {
+    if (!sort) return streamedVariants
+    const value = (v: BatchVariant): number | null => {
+      if (sort.key === "id") return v.id
+      if (sort.key === "probability") return v.trimvpp_probability
+      if (sort.key === "alphamissense") return v.sota_alphamissense
+      return v.features?.[sort.key] ?? null
+    }
+    const dir = sort.dir === "asc" ? 1 : -1
+    return [...streamedVariants].sort((a, b) => {
+      const x = value(a)
+      const y = value(b)
+      if (x === null && y === null) return 0
+      if (x === null) return 1
+      if (y === null) return -1
+      return (x - y) * dir
+    })
+  }, [streamedVariants, sort])
 
   // Chọn / kéo thả file mới -> kiểm tra định dạng rồi reset toàn bộ bảng dữ liệu
   const selectFile = (file: File | null) => {
@@ -232,11 +320,12 @@ export const Batch: React.FC = () => {
       setStreamError(`Unsupported file "${file.name}". Accepted formats: ${ACCEPTED_EXTENSIONS.join(", ")}.`)
       return
     }
+    resetPending()
+    setPage(0)
     setSelectedFile(file)
     setStreamError(null)
     setStatusText(null)
     setStreamedVariants([])
-    setDangerQueue([])
     setRejectedVariants([])
     setProgress(0)
     setStats({ totalProcessed: 0, missenseAccepted: 0, nonMissenseRejected: 0 })
@@ -251,12 +340,45 @@ export const Batch: React.FC = () => {
   }
 
   // Mở chi tiết một biến thể (giao diện Single Variant, đọc cache PostgreSQL của lần chạy batch)
-  const openVariantDetail = (variantId: string) => {
+  const openVariantDetail = useCallback((variantId: string) => {
     navigate(`/single?${new URLSearchParams({ variant: variantId, mask: String(runMask), from: "batch" })}`)
+  }, [navigate, runMask])
+
+  const openVariantXai = useCallback((variantId: string) => {
+    navigate(`/xai?${new URLSearchParams({ variant: variantId, mask: String(runMask), from: "batch" })}`)
+  }, [navigate, runMask])
+
+  // Đưa phần kết quả đang gom vào state (một lần cập nhật cho cả nhóm).
+  const flushPending = () => {
+    if (flushTimerRef.current !== null) {
+      window.clearTimeout(flushTimerRef.current)
+      flushTimerRef.current = null
+    }
+    const { accepted, rejected, progress: latestProgress } = pendingRef.current
+    pendingRef.current = { accepted: [], rejected: [], progress: null }
+    if (latestProgress !== null) setProgress(latestProgress)
+    if (accepted.length > 0) {
+      setStreamedVariants((prev) => [...accepted.slice().reverse(), ...prev])
+      setNewestId(accepted[accepted.length - 1].id)
+    }
+    if (rejected.length > 0) setRejectedVariants((prev) => [...prev, ...rejected])
+    if (accepted.length > 0 || rejected.length > 0) {
+      setStats((prev) => ({
+        totalProcessed: prev.totalProcessed + accepted.length + rejected.length,
+        missenseAccepted: prev.missenseAccepted + accepted.length,
+        nonMissenseRejected: prev.nonMissenseRejected + rejected.length,
+      }))
+    }
   }
 
-  const openVariantXai = (variantId: string) => {
-    navigate(`/xai?${new URLSearchParams({ variant: variantId, mask: String(runMask), from: "batch" })}`)
+  const scheduleFlush = () => {
+    if (flushTimerRef.current === null) flushTimerRef.current = window.setTimeout(flushPending, FLUSH_INTERVAL_MS)
+  }
+
+  const resetPending = () => {
+    if (flushTimerRef.current !== null) window.clearTimeout(flushTimerRef.current)
+    flushTimerRef.current = null
+    pendingRef.current = { accepted: [], rejected: [], progress: null }
   }
 
   // --- 4. Stream Handlers ---
@@ -267,8 +389,9 @@ export const Batch: React.FC = () => {
     }
 
     // Luôn dọn sạch bảng kết quả cũ trước khi bắt đầu một phiên stream mới
+    resetPending()
+    setPage(0)
     setStreamedVariants([])
-    setDangerQueue([])
     setRejectedVariants([])
     setProgress(0)
     setStats({ totalProcessed: 0, missenseAccepted: 0, nonMissenseRejected: 0 })
@@ -297,15 +420,17 @@ export const Batch: React.FC = () => {
       streamServiceRef.current.cancel()
       streamServiceRef.current = null
     }
+    flushPending()
     setIsStreaming(false)
     setStatusText("Stopped by user.")
   }
 
   const handleStreamEvent = (event: BatchStreamEvent) => {
     // Lỗi không phải là hoàn tất: giữ nguyên tiến độ đã đạt được.
-    if (event.type !== "stream_error") setProgress(event.progress_percent)
+    if (event.type !== "stream_error") pendingRef.current.progress = event.progress_percent
 
     if (event.type === "stream_status") {
+      flushPending()
       if (event.status) setStatusText(event.status)
       if (event.total_variants) setTotalVariants(event.total_variants)
       const { chunk, total_chunks, total_variants, chunk_size, stage } = event
@@ -322,72 +447,53 @@ export const Batch: React.FC = () => {
       }
 
     } else if (event.type === "variant_stream" && event.variant) {
-      const newVariant = event.variant
-      // Giữ đủ mọi kết quả (cho CSV); bảng chỉ vẽ TABLE_ROW_LIMIT dòng mới nhất.
-      setStreamedVariants((prev) => [newVariant, ...prev])
-      setNewestId(newVariant.id)
-
-      if (newVariant.classification === "Pathogenic") {
-        setDangerQueue((prev) => {
-          const newQueue = [...prev, newVariant].sort((a, b) => b.trimvpp_probability - a.trimvpp_probability)
-          return newQueue.slice(0, 5)
-        })
-      }
-
-      setStats(prev => ({
-        ...prev,
-        totalProcessed: prev.totalProcessed + 1,
-        missenseAccepted: prev.missenseAccepted + 1
-      }))
+      // Giữ đủ mọi kết quả (cho CSV); bảng chỉ vẽ TABLE_ROW_LIMIT dòng.
+      pendingRef.current.accepted.push(event.variant)
+      scheduleFlush()
 
     } else if (event.type === "variant_skipped") {
-      if (event.variant_id) {
-        const rejected: RejectedVariant = {
-          variant_id: event.variant_id,
-          consequence: event.detected_consequence || "unknown",
-          reason: event.reason || "Rejected",
-        }
-        setRejectedVariants((prev) => [...prev, rejected])
-      }
-      setStats(prev => ({
-        ...prev,
-        totalProcessed: prev.totalProcessed + 1,
-        nonMissenseRejected: prev.nonMissenseRejected + 1
-      }))
+      pendingRef.current.rejected.push({
+        variant_id: event.variant_id || "unknown",
+        consequence: event.detected_consequence || "unknown",
+        reason: event.reason || "Rejected",
+      })
+      scheduleFlush()
 
     } else if (event.type === "stream_error") {
+      flushPending()
       setIsStreaming(false)
       setStatusText(null)
       setStreamError(event.reason || "Batch stream encountered an error.")
 
     } else if (event.type === "stream_completed") {
+      flushPending()
       setIsStreaming(false)
       setProgress(100)
       setStatusText(null)
     }
   }
 
-  // --- 5. Xuất file CSV ---
+  // --- 5. Xuất file CSV: ID + 7 cột kết quả + 28 đặc trưng (giá trị gốc). Biến thể bị loại chỉ hiển thị trên trang. ---
   const exportToCSV = () => {
-    if (streamedVariants.length === 0 && rejectedVariants.length === 0) return
+    if (streamedVariants.length === 0) return
 
     const quote = (s: string) => `"${s.replace(/"/g, '""')}"`
-    const headers = ["ID", "Variant", "Gene", "Consequence", "Probability", "Classification", "ClinVar_GT", "AlphaMissense", "Rejection_Reason"]
-    const rows = [
-      ...streamedVariants.map(v => [
-        v.id,
-        v.variant_id,
-        v.gene || "N/A",
-        quote(v.consequence || "N/A"),
-        v.trimvpp_probability,
-        v.classification,
-        v.clinvar_ground_truth,
-        v.sota_alphamissense ?? "N/A",
-        "",
-      ]),
-      // Biến thể bị loại: không có xác suất, ghi lý do để người dùng biết cần sửa gì.
-      ...rejectedVariants.map(r => ["", r.variant_id, "", quote(r.consequence), "", "Rejected", "", "", quote(r.reason)]),
-    ]
+    const headers = ["ID", "Variant", "Gene", "Consequence", "Probability", "Classification", "ClinVar_GT", "AlphaMissense",
+      ...featureColumns.map((f) => f.key)]
+    const rows = sortedVariants.map(v => [
+      v.id,
+      v.variant_id,
+      v.gene || "N/A",
+      quote(v.consequence || "N/A"),
+      v.trimvpp_probability,
+      v.classification,
+      v.clinvar_ground_truth,
+      v.sota_alphamissense ?? "N/A",
+      ...featureColumns.map((f) => {
+        const value = v.features?.[f.key]
+        return value === null || value === undefined ? "" : String(value)
+      }),
+    ])
 
     const csv = [headers.join(","), ...rows.map(e => e.join(","))].join("\n")
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }))
@@ -403,6 +509,20 @@ export const Batch: React.FC = () => {
   const etaMs = isStreaming && timeline && startedAt !== null
     ? estimateRemainingMs(timeline, startedAt, now, stats.totalProcessed)
     : null
+
+  // Bấm tiêu đề cột số: tăng -> giảm -> thứ tự mặc định (mới nhất trước).
+  const toggleSort = useCallback((key: string) => {
+    setSort((prev) => (prev?.key !== key ? { key, dir: "asc" } : prev.dir === "asc" ? { key, dir: "desc" } : null))
+    setPage(0)
+  }, [])
+
+  // Phân trang: bảng 37 cột chỉ vẽ PAGE_SIZE dòng mỗi lần để trình duyệt dàn trang nhanh; sắp xếp áp dụng cho toàn bộ.
+  const pageCount = Math.max(1, Math.ceil(sortedVariants.length / PAGE_SIZE))
+  const currentPage = Math.min(page, pageCount - 1)
+  const visibleRows = useMemo(
+    () => sortedVariants.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE),
+    [sortedVariants, currentPage]
+  )
 
   return (
     <div className="space-y-6 text-left pb-10">
@@ -426,13 +546,11 @@ export const Batch: React.FC = () => {
         </p>
       </div>
 
-      {/* Dashboard 2 cột: điều khiển (trái) | tiến trình + kết quả (phải); màn hình nhỏ tự xếp 1 cột */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      {/* ===== Cột trái: điều khiển pipeline + ablation ===== */}
-      <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
-      <Card className="border-slate-200 shadow-sm overflow-hidden">
-        <CardContent className="p-0">
-            <div className="p-6 bg-slate-50/50 flex flex-col justify-center gap-4">
+      {/* ===== Hàng 1: điều khiển pipeline | tiến trình ===== */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <Card className="lg:col-span-4 border-slate-200 shadow-sm overflow-hidden">
+          <CardContent className="p-0 h-full">
+            <div className="p-6 bg-slate-50/50 flex flex-col justify-center gap-4 h-full">
               <div>
                 <h3 className="text-sm font-semibold text-slate-800">Pipeline Control</h3>
                 <div
@@ -495,22 +613,11 @@ export const Batch: React.FC = () => {
                 )}
               </div>
             </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
 
-      <FeatureAblationPanel
-        value={ablation}
-        onChange={setAblation}
-        disabled={isStreaming}
-        title="Feature Ablation Selection"
-        orientation="vertical"
-      />
-      </div>
-
-      {/* ===== Cột phải: tiến trình, thống kê, kết quả stream ===== */}
-      <div className="lg:col-span-8 space-y-6">
-      <Card className="border-slate-200 shadow-sm overflow-hidden">
-        <CardContent className="p-0">
+        <Card className="lg:col-span-8 border-slate-200 shadow-sm overflow-hidden">
+          <CardContent className="p-0">
             <div className="p-6 space-y-5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -542,7 +649,7 @@ export const Batch: React.FC = () => {
                   Keep this page open until screening finishes; leaving it stops the run.
                 </p>
               )}
-              
+
               <div className="grid grid-cols-3 gap-4 pt-2">
                 <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/60">
                   <div className="text-xs text-slate-500 font-medium mb-1 flex items-center gap-1.5">
@@ -564,8 +671,9 @@ export const Batch: React.FC = () => {
                 </div>
               </div>
             </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
 
       {/* Error Alert Banner */}
       {streamError && (
@@ -578,152 +686,99 @@ export const Batch: React.FC = () => {
         </div>
       )}
 
-      {/* Bảng stream | hàng đợi ưu tiên */}
-      <div className="grid grid-cols-1 xl:grid-cols-5 gap-6">
+      {/* ===== Hàng 2: chọn module (3 công tắc xếp ngang) ===== */}
+      <FeatureAblationPanel
+        value={ablation}
+        onChange={setAblation}
+        disabled={isStreaming}
+        title="Feature Ablation Selection"
+        orientation="horizontal"
+      />
 
-        {/* Live Stream Table */}
-        <Card className="xl:col-span-3 border-slate-200 shadow-sm flex flex-col h-[500px]">
-          <CardHeader className="py-4 border-b border-slate-100 bg-slate-50/50">
-            <CardTitle className="text-sm flex items-center justify-between">
-              <span className="flex items-center gap-2">
-                <Database className="h-4 w-4 text-slate-500" />
-                Accepted Missense Variants
-                <span className="text-xs font-normal text-slate-500">
-                  (click a row for full detail{streamedVariants.length > TABLE_ROW_LIMIT ? `; showing latest ${TABLE_ROW_LIMIT}, CSV has all` : ""})
-                </span>
+      {/* ===== Hàng 3: bảng kết quả rộng hết trang, cuộn ngang ===== */}
+      <Card className="border-slate-200 shadow-sm overflow-hidden">
+        <CardHeader className="py-4 border-b border-slate-100 bg-slate-50/50">
+          <CardTitle className="text-sm flex flex-wrap items-center justify-between gap-3">
+            <span className="flex flex-wrap items-center gap-2">
+              <Database className="h-4 w-4 text-slate-500" />
+              Accepted Missense Variants
+              <span className="text-xs font-normal text-slate-500">
+                (click a row for full detail, a numeric column header to sort; scroll sideways for the {featureColumns.length} tabular features)
               </span>
-              <div className="flex gap-2 items-center">
-                <Badge variant="secondary" className="font-mono text-xs">
-                  {streamedVariants.length} Items
-                </Badge>
-                <Button 
-                  onClick={exportToCSV}
-                  disabled={streamedVariants.length === 0 && rejectedVariants.length === 0}
-                  size="sm" 
-                  variant="outline" 
-                  className="h-7 text-xs border-indigo-200 text-indigo-700 hover:bg-indigo-50"
-                >
-                  <Download className="h-3 w-3 mr-1" /> Export CSV
+            </span>
+            <div className="flex gap-2 items-center">
+              {sort && (
+                <Button onClick={() => { setSort(null); setPage(0) }} size="sm" variant="ghost" className="h-7 text-xs text-slate-600">
+                  Reset sort
                 </Button>
-              </div>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-0 overflow-auto flex-1 relative">
-            {!isStreaming && streamedVariants.length === 0 ? (
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-400">
-                <Database className="h-10 w-10 mb-3 opacity-20" />
-                <p className="text-sm">Click "Start Screening" to begin stream</p>
-              </div>
-            ) : (
-              <Table>
-                <TableHeader className="sticky top-0 bg-white/95 backdrop-blur shadow-sm z-10">
-                  <TableRow>
-                    <TableHead className="w-[80px]">ID</TableHead>
-                    <TableHead>Variant</TableHead>
-                    <TableHead>Gene</TableHead>
-                    <TableHead className="text-right">Probability</TableHead>
-                    <TableHead className="w-[32px]"></TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {streamedVariants.slice(0, TABLE_ROW_LIMIT).map((v, i) => (
-                    <TableRow
-                      key={`${v.variant_id}-${i}`}
-                      role="button"
-                      tabIndex={0}
-                      title="Open full variant detail"
-                      onClick={() => openVariantDetail(v.variant_id)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault()
-                          openVariantDetail(v.variant_id)
-                        }
-                      }}
-                      className={`group cursor-pointer transition-colors duration-500 hover:bg-indigo-50 focus:outline-none focus-visible:bg-indigo-50 ${
-                        v.id === newestId ? "bg-indigo-50/50" : ""
-                      }`}
+              )}
+              <Badge variant="secondary" className="font-mono text-xs">
+                {streamedVariants.length} Items
+              </Badge>
+              <Button
+                onClick={exportToCSV}
+                disabled={streamedVariants.length === 0}
+                size="sm"
+                variant="outline"
+                className="h-7 text-xs border-indigo-200 text-indigo-700 hover:bg-indigo-50"
+              >
+                <Download className="h-3 w-3 mr-1" /> Export CSV
+              </Button>
+            </div>
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="p-0">
+          {!isStreaming && streamedVariants.length === 0 ? (
+            <div className="h-64 flex flex-col items-center justify-center text-slate-400">
+              <Database className="h-10 w-10 mb-3 opacity-20" />
+              <p className="text-sm">Click "Start Screening" to begin stream</p>
+            </div>
+          ) : (
+            <ResultsTable
+              rows={visibleRows}
+              featureColumns={featureColumns}
+              sort={sort}
+              newestId={newestId}
+              onSort={toggleSort}
+              onOpenDetail={openVariantDetail}
+              onOpenXai={openVariantXai}
+            />
+          )}
+          {sortedVariants.length > PAGE_SIZE && (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-2.5 text-xs text-slate-600">
+              <span className="font-mono">
+                Rows {currentPage * PAGE_SIZE + 1}–{Math.min((currentPage + 1) * PAGE_SIZE, sortedVariants.length)} of {sortedVariants.length}
+                <span className="font-sans text-slate-400"> · the CSV export contains all rows</span>
+              </span>
+              <div className="flex items-center gap-1">
+                {[
+                  { label: "First", icon: ChevronsLeft, target: 0 },
+                  { label: "Previous", icon: ChevronLeft, target: currentPage - 1 },
+                  { label: "Next", icon: ChevronRight, target: currentPage + 1 },
+                  { label: "Last", icon: ChevronsRight, target: pageCount - 1 },
+                ].map(({ label, icon: Icon, target }, i) => (
+                  <React.Fragment key={label}>
+                    {i === 2 && <span className="px-2 font-mono">Page {currentPage + 1} / {pageCount}</span>}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-7 w-7 p-0"
+                      title={label}
+                      aria-label={label}
+                      disabled={target < 0 || target >= pageCount || target === currentPage}
+                      onClick={() => setPage(target)}
                     >
-                      <TableCell className="font-mono text-xs text-slate-500">#{v.id}</TableCell>
-                      <TableCell className="font-medium text-xs text-indigo-700 group-hover:underline">{v.variant_id}</TableCell>
-                      <TableCell className="text-xs">{v.gene}</TableCell>
-                      <TableCell className="text-right">
-                        <Badge
-                          variant={v.classification === "Pathogenic" ? "destructive" : "success"}
-                          className="font-mono text-xs"
-                        >
-                          {(v.trimvpp_probability * 100).toFixed(1)}%
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-slate-300 group-hover:text-indigo-500">
-                        <ChevronRight className="h-4 w-4" />
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Right Col: High-Risk Queue */}
-        <Card className="xl:col-span-2 border-rose-200 shadow-sm flex flex-col h-[500px] overflow-hidden">
-          <CardHeader className="py-4 border-b border-rose-100 bg-rose-50">
-            <CardTitle className="text-sm flex items-center text-rose-800">
-              <AlertTriangle className="h-4 w-4 mr-2" />
-              Top Pathogenic Triage
-            </CardTitle>
-            <CardDescription className="text-xs text-rose-600/80">
-              Auto-sorted by TriMVPP probability score.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-0 overflow-y-auto bg-white flex-1 relative">
-            {dangerQueue.length === 0 ? (
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-400 p-6 text-center">
-                <AlertTriangle className="h-8 w-8 mb-2 opacity-20" />
-                <p className="text-xs">No pathogenic variants detected yet.</p>
+                      <Icon className="h-3.5 w-3.5" />
+                    </Button>
+                  </React.Fragment>
+                ))}
               </div>
-            ) : (
-              <div className="divide-y divide-slate-100">
-                {dangerQueue.map((v, i) => {
-                  return (
-                    <div key={`danger-${v.variant_id}-${i}`} className="p-4 hover:bg-slate-50 transition-colors">
-                      <div className="flex items-center justify-between mb-2">
-                        <button
-                          type="button"
-                          onClick={() => openVariantDetail(v.variant_id)}
-                          className="font-mono text-xs font-bold text-slate-800 hover:text-indigo-700 hover:underline cursor-pointer"
-                          title="Open full variant detail"
-                        >
-                          {v.variant_id}
-                        </button>
-                        <Badge variant="destructive" className="font-mono text-[10px] px-1.5 py-0">
-                          {(v.trimvpp_probability * 100).toFixed(1)}%
-                        </Badge>
-                      </div>
-                      <div className="flex items-center gap-2 text-xs text-slate-500 mb-3">
-                        <span>Gene: <strong className="text-slate-700">{v.gene}</strong></span>
-                        <span>•</span>
-                        <span className="truncate">{v.consequence}</span>
-                      </div>
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
-                        className="w-full text-xs h-7 text-indigo-600 border-indigo-200 hover:bg-indigo-50"
-                        onClick={() => openVariantXai(v.variant_id)}
-                      >
-                        <BarChart3 className="h-3 w-3 mr-1.5" />
-                        View Explainability
-                      </Button>
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
-      {/* Biến thể bị loại kèm lý do (không phải missense, REF sai, toạ độ không hợp lệ...) */}
+      {/* Biến thể bị loại kèm lý do (không phải missense, REF sai, toạ độ không hợp lệ...); chỉ hiển thị, không xuất CSV */}
       {rejectedVariants.length > 0 && (
         <Card className="border-slate-200 shadow-sm overflow-hidden">
           <CardHeader className="py-4 border-b border-slate-100 bg-slate-50/50">
@@ -735,7 +790,7 @@ export const Batch: React.FC = () => {
               <Badge variant="secondary" className="font-mono text-xs">{rejectedVariants.length} Items</Badge>
             </CardTitle>
             <CardDescription className="text-xs">
-              Not classified: the variant is not missense or its coordinates are invalid. Included in the CSV export.
+              Not classified: the variant is not missense or its coordinates are invalid.
             </CardDescription>
           </CardHeader>
           <CardContent className="p-0 max-h-[260px] overflow-auto">
@@ -764,8 +819,6 @@ export const Batch: React.FC = () => {
           </CardContent>
         </Card>
       )}
-      </div>
-      </div>
     </div>
   )
 }

@@ -40,6 +40,8 @@ class SingleVariantResponse(BaseModel):
     sota: SotaScores
     # None: chưa tính IG (chỉ tính khi mở trang XAI); /xai luôn trả giá trị.
     ig_analysis: Optional[IgAnalysis] = None
+    # 28 đặc trưng dạng bảng, giá trị GỐC theo thứ tự của /features/meta (None = thiếu dữ liệu).
+    tabular_features: Dict[str, Optional[float]] = {}
     meta: InferenceMeta
 
 
