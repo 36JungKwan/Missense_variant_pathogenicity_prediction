@@ -98,7 +98,7 @@ F:/Demo/
 ├── stop_system.bat                  # dừng container DB
 ├── docs/
 │   ├── chapter5_trimvpp.tex         # Chương 5 (bản hiện hành) + chapter5_trimvpp_shap_backup.tex (bản SHAP cũ)
-│   ├── figures/                     # 5.1–5.3 (.svg + .png), 5.4a–e (ảnh chụp giao diện), 5.4 (sơ đồ DB cũ)
+│   ├── figure/                      # 5.1–5.3 (.svg + .png), 5.4a–e (ảnh chụp giao diện), 5.4 (sơ đồ DB cũ)
 │   └── SYSTEM_ARCHITECTURE_OVERVIEW.md   # tài liệu này
 ├── backend/
 │   ├── .env                         # cấu hình runtime (không có .env.example)
@@ -814,4 +814,4 @@ Repo không có `backend/.env.example`. Các khoá bắt buộc: `PROJECT_NAME`,
 12. **IG được tính khi mở XAI:** lần mở đầu tiên của mỗi dự đoán chậm hơn (0,48 s với 111) vì tính IG; kết quả được lưu nên các lần sau 0,14 s. Dự đoán Single/Batch không còn chứa IG (`ig_analysis = null`).
 13. **Bấm Stop trong Batch dừng hẳn mọi việc phía server** (VEP trong container bị kill, khối sau không chạy); phần GPU đang dở ≤ 8 biến thể chạy nốt ~1–2 s.
 14. **Component chưa dùng:** `variant/FeatureInspectorTabs.tsx` (cùng kiểu `BioFeatures`, `GeometryFeatures`) không được trang nào import.
-15. **Hình trong luận văn:** 5.1–5.3 (`.svg` → `.png` 2×), 5.4a–e (ảnh chụp giao diện 1440×1000, tỉ lệ 1,5×). `figures/5.4.svg/png` là sơ đồ DB cũ, Chương 5 không dùng.
+15. **Hình trong luận văn:** 5.1–5.3 (`.svg` → `.png` 2×), 5.4a–e (ảnh chụp giao diện 1440×1000, tỉ lệ 1,5×). `figure/5.4.svg/png` là sơ đồ DB cũ, Chương 5 không dùng.

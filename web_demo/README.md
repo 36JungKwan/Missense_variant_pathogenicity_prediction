@@ -7,7 +7,7 @@ of variants can be screened with results streamed to the browser while they are 
 
 | Single variant | Batch screening | Explainability |
 |---|---|---|
-| ![Single variant](docs/figures/5.4b.png) | ![Batch screening](docs/figures/5.4c.png) | ![Explainability](docs/figures/5.4d.png) |
+| ![Single variant](docs/figure/5.4b.png) | ![Batch screening](docs/figure/5.4c.png) | ![Explainability](docs/figure/5.4d.png) |
 
 ## Contents
 
@@ -42,7 +42,7 @@ of variants can be screened with results streamed to the browser while they are 
 
 ## Architecture
 
-![System architecture](docs/figures/5.1.png)
+![System architecture](docs/figure/5.1.png)
 
 | Layer | Technology |
 |---|---|
@@ -77,7 +77,7 @@ web_demo/
 │       └── services/api.ts     # REST and SSE client
 ├── docs/
 │   ├── SYSTEM_ARCHITECTURE_OVERVIEW.md
-│   └── figures/
+│   └── figure/
 ├── docker-compose.yml          # PostgreSQL + pgvector
 ├── .env.example                # database credentials template for docker-compose.yml
 ├── start_system.bat            # starts database, VEP, backend and frontend (Windows)

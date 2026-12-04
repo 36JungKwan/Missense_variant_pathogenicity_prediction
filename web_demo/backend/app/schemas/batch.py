@@ -13,6 +13,8 @@ class BatchVariant(BaseModel):
     clinvar_ground_truth: ClassificationLabel
     sota_alphamissense: Optional[float] = None
     danger_rank: int
+    # 28 đặc trưng dạng bảng, giá trị gốc (None = thiếu dữ liệu)
+    features: Dict[str, Optional[float]] = {}
 
 
 class BatchStreamEvent(BaseModel):

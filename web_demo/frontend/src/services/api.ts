@@ -5,6 +5,7 @@ import type {
   AblationState,
   ApiErrorDetail,
   BatchStreamEvent,
+  FeatureMeta,
   SingleVariantRequest,
   SingleVariantResponse,
   XaiResponse,
@@ -69,6 +70,21 @@ export function fetchTestMcc(): Promise<Record<string, number>> {
       return {}
     })
   return testMccRequest
+}
+
+// ==========================================
+// Danh mục 28 đặc trưng dạng bảng (GET /features/meta): tên, nhóm, ý nghĩa. Gọi một lần rồi dùng lại.
+// ==========================================
+let featureCatalogRequest: Promise<FeatureMeta[]> | null = null
+
+export function fetchFeatureCatalog(): Promise<FeatureMeta[]> {
+  if (USE_MOCK_API) return Promise.resolve([])
+  featureCatalogRequest ??= requestJson<FeatureMeta[]>(`${API_BASE_URL}/features/meta`, undefined, "Feature catalog unavailable")
+    .catch(() => {
+      featureCatalogRequest = null // thử lại ở lần sau
+      return []
+    })
+  return featureCatalogRequest
 }
 
 // ==========================================
