@@ -16,10 +16,15 @@ export interface ModelResults {
   trimvpp: ModelPrediction
 }
 
-/** Điểm SOTA từ dbNSFP; `null` khi dbNSFP không có điểm cho biến thể (hiển thị "N/A"). */
+/**
+ * Nhãn của các công cụ so sánh theo phân loại đã công bố (AlphaMissense: Cheng et al. 2023; REVEL: ngưỡng ClinGen,
+ * Pejaver et al. 2022). Không hiển thị điểm số. `null` khi dbNSFP không có điểm cho biến thể (hiển thị "N/A").
+ */
+export type SotaLabel = "Likely pathogenic" | "Ambiguous" | "Indeterminate" | "Likely benign"
+
 export interface SOTAResults {
-  alphamissense: number | null
-  revel: number | null
+  alphamissense_label: SotaLabel | null
+  revel_label: SotaLabel | null
 }
 
 // ---------------------------------------------------------------------------
@@ -124,7 +129,7 @@ export interface BatchVariant {
   trimvpp_probability: number
   classification: ClassificationType
   clinvar_ground_truth: ClinVarLabel
-  sota_alphamissense: number | null
+  sota_alphamissense_label: SotaLabel | null
   danger_rank: number
   /** 28 đặc trưng dạng bảng, giá trị gốc */
   features?: TabularValues

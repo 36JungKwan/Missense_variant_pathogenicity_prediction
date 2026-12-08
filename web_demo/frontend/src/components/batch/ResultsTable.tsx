@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, BarChart3 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { formatFeatureValue, missingNote } from "@/lib/features"
+import { sotaLabelClass, sotaLabelTitle } from "@/lib/sota"
 import type { BatchVariant, FeatureMeta } from "@/types"
 
 export type SortState = { key: string; dir: "asc" | "desc" } | null
@@ -60,7 +61,12 @@ export const ResultsTable = React.memo(function ResultsTable({
             <th className={`${thBase} text-right border-b border-slate-200`}>{sortHeader("probability", "Probability", "TriMVPP pathogenicity probability")}</th>
             <th className={`${thBase} text-left border-b border-slate-200`}>Classification</th>
             <th className={`${thBase} text-left border-b border-slate-200`}>ClinVar</th>
-            <th className={`${thBase} text-right border-b border-slate-200 border-r`}>{sortHeader("alphamissense", "AlphaMissense", "AlphaMissense score (dbNSFP)")}</th>
+            <th
+              className={`${thBase} text-left border-b border-slate-200 border-r`}
+              title="AlphaMissense class as defined by its authors (Cheng et al., 2023)"
+            >
+              AlphaMissense
+            </th>
             {featureColumns.map((f, i) => {
               const firstOfGroup = i === 0 || featureColumns[i - 1].group !== f.group
               return (
@@ -109,8 +115,14 @@ export const ResultsTable = React.memo(function ResultsTable({
                   {v.classification}
                 </td>
                 <td className={`${rowBg} text-slate-600`}>{v.clinvar_ground_truth}</td>
-                <td className={`${rowBg} text-right font-mono text-slate-700 border-r border-slate-200`}>
-                  {v.sota_alphamissense === null || v.sota_alphamissense === undefined ? "N/A" : v.sota_alphamissense.toFixed(3)}
+                <td className={`${rowBg} border-r border-slate-200`}>
+                  <Badge
+                    variant="outline"
+                    className={`text-[11px] cursor-help ${sotaLabelClass(v.sota_alphamissense_label)}`}
+                    title={sotaLabelTitle("alphamissense", v.sota_alphamissense_label)}
+                  >
+                    {v.sota_alphamissense_label ?? "N/A"}
+                  </Badge>
                 </td>
                 {featureColumns.map((f, i) => {
                   const shown = formatFeatureValue(v.features?.[f.key], f.kind)
