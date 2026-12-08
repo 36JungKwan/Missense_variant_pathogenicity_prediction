@@ -37,6 +37,7 @@ from app.services.feature_pipeline import (
     refresh_imputed_geometry,
 )
 from app.core.feature_catalog import tabular_values
+from app.core.sota_labels import alphamissense_label, revel_label
 from app.services.sequence_service import validate_coordinates
 from app.services.vep_runner import VepRecord, annotate_variants, ensure_missense
 
@@ -260,7 +261,8 @@ def _response(
         consequence=_display_consequence(variant),
         clinvar_ground_truth=normalize_clinvar_label(variant.clinvar_ground_truth),
         results=ModelResults(trimvpp=TriMVPPScore(probability=prediction.trimvpp_prob, label=prediction.classification)),
-        sota=SotaScores(alphamissense=prediction.sota_alphamissense, revel=prediction.sota_revel),
+        sota=SotaScores(alphamissense_label=alphamissense_label(prediction.sota_alphamissense),
+                        revel_label=revel_label(prediction.sota_revel)),
         ig_analysis=IgAnalysis(**prediction.ig_values) if prediction.ig_values else None,
         meta=InferenceMeta(
             is_cache_hit=is_cache_hit,

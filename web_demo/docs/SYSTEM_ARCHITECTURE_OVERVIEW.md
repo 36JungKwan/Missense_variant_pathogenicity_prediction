@@ -330,7 +330,7 @@ Frontend dùng `checkpoints[].test_mcc` để hiển thị dòng *Test-set MCC o
   "consequence": "missense_variant (p.Arg1699Gln)",
   "clinvar_ground_truth": "Pathogenic | Benign | Uncertain",
   "results": { "trimvpp": { "probability": 0.7769, "label": "Pathogenic" } },
-  "sota":    { "alphamissense": 0.0, "revel": 0.0 },
+  "sota":    { "alphamissense_label": "Likely pathogenic", "revel_label": "Likely pathogenic" },
   "ig_analysis": {
     "method": "integrated_gradients", "mode": "full_prediction", "baseline": "train3_background_256_seed2026",
     "steps": 64, "logit": 1.249, "baseline_logit": -0.201,
@@ -412,7 +412,7 @@ Alias cột: `chrom ∈ {chrom, #chrom, chr, chromosome, contig, seqname}`, `pos
 
 - Mỗi sự kiện: một dòng `data: <JSON BatchStreamEvent>`. Lỗi tổ hợp/checkpoint được kiểm tra **trước** khi mở stream (trả HTTP 400/409 thường).
 - `BatchStreamEvent`: `type` (`stream_status | variant_stream | variant_skipped | stream_completed | stream_error`), `progress_percent`, `variant` (`BatchVariant`), `variant_id`, `detected_consequence`, `reason`, `error_code`, `summary {total_processed, missense_accepted, non_missense_rejected}`; riêng `stream_status`: `stage` (`annotating` = VEP + SpliceAI, `classifying` = FM + dự đoán), `status` (vd "Chunk 3/94: annotating 64 variants with VEP + SpliceAI"), `chunk`, `total_chunks`, `total_variants`.
-- `BatchVariant`: `id`, `variant_id`, `gene`, `consequence`, `trimvpp_probability`, `classification`, `clinvar_ground_truth`, `sota_alphamissense`, `danger_rank` (= thứ tự đến).
+- `BatchVariant`: `id`, `variant_id`, `gene`, `consequence`, `trimvpp_probability`, `classification`, `clinvar_ground_truth`, `sota_alphamissense_label` (chỉ nhãn), `danger_rank` (= thứ tự đến), `features` (28 giá trị gốc).
 
 | Tình huống | Sự kiện | Stream |
 |---|---|---|
@@ -679,7 +679,7 @@ Mọi đọc/ghi `sessionStorage` được bọc `try/catch`. Chống race condi
 - **Live Bypass Mode** → `use_cache=false`.
 - **Giữ kết quả khi chuyển trang:** trạng thái lưu trong `trimvpp_single_state_v1`. Quay lại từ menu hoặc nút *Back to Single Variant* của XAI → khôi phục ngay, **không gọi API**. URL trỏ tới biến thể/tổ hợp khác (vd bấm một dòng ở Batch) → chạy biến thể đó. Kết quả cũ chỉ bị thay khi tra biến thể mới hoặc đổi tổ hợp.
 - **Thẻ kết quả:** badge trạng thái (`Computing…` / `Cached Result (Xms)` / `Live Inference (Xms)`); toạ độ, gene, protein change; nút **Inspect IG & Attention**; nhãn TriMVPP (badge lớn, kèm biểu tượng ⚠/✓); **xác suất và ngưỡng τ là hai số lớn đặt cạnh nhau** (xác suất đỏ/xanh theo nhãn, ngưỡng màu đen); thanh xác suất có vạch ngưỡng; dòng quy tắc `≥ τ → Pathogenic · < τ → Benign · MCC-optimal threshold of trimvpp_xxx.pth`; khối ClinVar Ground Truth (Consistent / Discrepancy / Uncertain) ngay bên dưới.
-- **Bảng SOTA:** TriMVPP, AlphaMissense (ngưỡng hiển thị 0,56), REVEL (0,5); `null` → "N/A".
+- **Bảng SOTA:** chỉ hiển thị **nhãn** (không hiển thị điểm; API cũng không gửi điểm, điểm chỉ lưu trong DB), tính ở `app/core/sota_labels.py` theo phân loại đã công bố: AlphaMissense 3 lớp của tác giả (Cheng et al. 2023: likely benign < 0,34, ambiguous 0,34–0,564, likely pathogenic > 0,564); REVEL theo ngưỡng ClinGen cho PP3/BP4 (Pejaver et al. 2022: likely pathogenic ≥ 0,644, likely benign ≤ 0,290, ở giữa là indeterminate, đúng thuật ngữ của ClinGen). Cột "Agreement with TriMVPP": Agrees / Disagrees / Inconclusive (vùng ambiguous, indeterminate); `null` → "N/A". Di chuột lên nhãn hoặc ô Agreement sẽ hiện chú thích ý nghĩa và nguồn phân loại (`frontend/src/lib/sota.ts`).
 
 ### 5.5 Trang Batch Screening (`/batch`)
 

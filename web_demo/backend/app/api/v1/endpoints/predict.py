@@ -213,7 +213,7 @@ def _create_batch_sse_response(
                                     trimvpp_probability=res.results.trimvpp.probability,
                                     classification=res.results.trimvpp.label,
                                     clinvar_ground_truth=res.clinvar_ground_truth,
-                                    sota_alphamissense=res.sota.alphamissense,
+                                    sota_alphamissense_label=res.sota.alphamissense_label,
                                     danger_rank=accepted_count,
                                     features=res.tabular_features,
                                 ),

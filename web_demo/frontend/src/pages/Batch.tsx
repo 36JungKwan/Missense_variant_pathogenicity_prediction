@@ -300,7 +300,6 @@ export const Batch: React.FC = () => {
     const value = (v: BatchVariant): number | null => {
       if (sort.key === "id") return v.id
       if (sort.key === "probability") return v.trimvpp_probability
-      if (sort.key === "alphamissense") return v.sota_alphamissense
       return v.features?.[sort.key] ?? null
     }
     const dir = sort.dir === "asc" ? 1 : -1
@@ -488,7 +487,7 @@ export const Batch: React.FC = () => {
       v.trimvpp_probability,
       v.classification,
       v.clinvar_ground_truth,
-      v.sota_alphamissense ?? "N/A",
+      v.sota_alphamissense_label ?? "N/A",
       ...featureColumns.map((f) => {
         const value = v.features?.[f.key]
         return value === null || value === undefined ? "" : String(value)

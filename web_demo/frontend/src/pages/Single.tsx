@@ -33,112 +33,40 @@ import {
   maskToAblationState,
   normalizeAblationState,
 } from "@/lib/ablation"
-import type { AblationState, ClinVarLabel, InferenceMeta, VariantData } from "@/types"
+import type { AblationState, ClinVarLabel, InferenceMeta, SotaLabel, VariantData } from "@/types"
+import { AGREEMENT_TITLE, type Agreement, type SotaTool, sotaAgreement, sotaLabelClass, sotaLabelTitle } from "@/lib/sota"
 import { predictSingleVariant } from "@/services/api"
 
 const DEFAULT_VARIANT = "chr7:140753336:A>T"
-const ALPHAMISSENSE_THRESHOLD = 0.56
-const REVEL_THRESHOLD = 0.5
 
-/** Một dòng so sánh với mô hình SOTA; dbNSFP không có điểm (null) -> hiển thị "N/A". */
-const SotaRow: React.FC<{ label: string; score: number | null; threshold: number; trimvppProbability: number }> = ({
-  label,
-  score,
-  threshold,
-  trimvppProbability,
+const AGREEMENT_CLASS: Record<Agreement, string> = {
+  Agrees: "text-emerald-700",
+  Disagrees: "text-rose-700",
+  Inconclusive: "text-amber-700",
+  "N/A": "text-slate-400",
+}
+
+/** Một dòng so sánh: chỉ nhãn của công cụ (theo phân loại đã công bố) và mức đồng thuận với nhãn TriMVPP. */
+const SotaRow: React.FC<{ tool: SotaTool; name: string; label: SotaLabel | null; trimvppLabel: string }> = ({
+  tool, name, label, trimvppLabel,
 }) => {
-  const available = score !== null && score !== undefined
+  const agreement = sotaAgreement(label, trimvppLabel)
   return (
     <TableRow>
-      <TableCell className="font-medium text-slate-800">{label}</TableCell>
-      <TableCell className="font-mono text-slate-700">{available ? score.toFixed(3) : "N/A"}</TableCell>
+      <TableCell className="font-medium text-slate-800">{name}</TableCell>
       <TableCell>
-        {available ? (
-          <Badge variant={score >= threshold ? "destructive" : "success"}>
-            {score >= threshold ? "Pathogenic" : "Benign"}
-          </Badge>
-        ) : (
-          <Badge variant="outline" title="dbNSFP has no score for this variant">N/A</Badge>
-        )}
+        <Badge variant="outline" className={`cursor-help ${sotaLabelClass(label)}`} title={sotaLabelTitle(tool, label)}>
+          {label ?? "N/A"}
+        </Badge>
       </TableCell>
-      <TableCell className="text-right text-slate-600 font-mono">
-        {available ? `${(100 - Math.abs(trimvppProbability - score) * 100).toFixed(1)}%` : "N/A"}
+      <TableCell className={`text-right font-medium ${AGREEMENT_CLASS[agreement]}`}>
+        <span className="cursor-help underline decoration-dotted underline-offset-4" title={AGREEMENT_TITLE[agreement]}>
+          {agreement}
+        </span>
       </TableCell>
     </TableRow>
   )
 }
-
-interface SotaChartRow {
-  label: string
-  score: number | null
-  threshold: number | null
-  anchor?: boolean
-}
-
-const AXIS_TICKS = [0, 0.25, 0.5, 0.75, 1]
-
-/** Biểu đồ cột ngang: điểm của từng mô hình trên thang 0-1, kèm vạch ngưỡng riêng của mỗi mô hình. */
-const SotaScoreChart: React.FC<{ rows: SotaChartRow[] }> = ({ rows }) => (
-  <div className="space-y-3" role="img" aria-label="Score comparison chart across models">
-    {rows.map(({ label, score, threshold, anchor }) => {
-      const available = score !== null && score !== undefined
-      return (
-        <div key={label} className="group relative grid grid-cols-[minmax(0,9rem)_1fr_3rem] items-center gap-3">
-          <span className={`text-xs truncate ${anchor ? "font-semibold text-slate-900" : "text-slate-600"}`} title={label}>
-            {label}
-          </span>
-          <div className="relative h-6">
-            {/* Lưới dọc mờ */}
-            {AXIS_TICKS.map((t) => (
-              <div key={t} className="absolute top-0 bottom-0 w-px bg-slate-100" style={{ left: `${t * 100}%` }} />
-            ))}
-            {available ? (
-              <div
-                className={`absolute left-0 top-1 bottom-1 rounded-r ${anchor ? "bg-blue-600" : "bg-blue-300"} transition-all duration-500`}
-                style={{ width: `${score * 100}%` }}
-              />
-            ) : (
-              <div className="absolute inset-y-1 left-0 right-0 rounded border border-dashed border-slate-300" />
-            )}
-            {threshold !== null && (
-              <div
-                className="absolute -top-0.5 -bottom-0.5 w-0.5 bg-slate-900"
-                style={{ left: `${threshold * 100}%` }}
-              />
-            )}
-            {/* Tooltip khi hover */}
-            <div className="pointer-events-none absolute z-10 bottom-full mb-1.5 left-1/2 -translate-x-1/2 hidden group-hover:block whitespace-nowrap rounded-md bg-slate-900 px-2.5 py-1.5 text-[11px] text-white shadow-lg">
-              <div className="font-semibold">{label}</div>
-              <div>Score: {available ? score.toFixed(3) : "N/A (no dbNSFP score)"}</div>
-              {threshold !== null && <div>Threshold: {threshold.toFixed(3)}</div>}
-            </div>
-          </div>
-          <span className="text-xs font-mono text-slate-700 text-right">{available ? score.toFixed(3) : "N/A"}</span>
-        </div>
-      )
-    })}
-    {/* Trục x */}
-    <div className="grid grid-cols-[minmax(0,9rem)_1fr_3rem] gap-3">
-      <span />
-      <div className="relative h-4">
-        {AXIS_TICKS.map((t) => (
-          <span
-            key={t}
-            className="absolute -translate-x-1/2 text-[10px] font-mono text-slate-400"
-            style={{ left: `${t * 100}%` }}
-          >
-            {t}
-          </span>
-        ))}
-      </div>
-      <span />
-    </div>
-    <p className="flex items-center gap-1.5 text-[11px] text-slate-500">
-      <span className="inline-block h-3 w-0.5 bg-slate-900" />
-      Model-specific classification threshold (≥ threshold → Pathogenic)
-    </p>
-  </div>
-)
 
 /** Trạng thái trang Single giữ trong sessionStorage để quay lại (menu, nút Back từ XAI) không mất kết quả. */
 const STORAGE_KEY = "trimvpp_single_state_v1"
@@ -664,28 +592,23 @@ export const Single: React.FC = () => {
       </div>
       </div>
 
-      {/* ===== Hàng dưới (rộng hết): so sánh SOTA — bảng | biểu đồ ===== */}
+      {/* ===== Hàng dưới (rộng hết): so sánh với AlphaMissense và REVEL (chỉ nhãn) ===== */}
       {currentResult && !errorMessage && (
         <div className={`transition-opacity duration-300 ${isLoading ? "opacity-40 pointer-events-none" : "opacity-100"}`}>
           <Card className="border-slate-200 shadow-sm">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center justify-between">
-                <span>State-of-the-Art (SOTA) Model Comparison</span>
-                <span className="text-xs font-normal text-slate-500">Probability Scale [0.0 - 1.0]</span>
-              </CardTitle>
+              <CardTitle className="text-base">State-of-the-Art (SOTA) Model Comparison</CardTitle>
               <CardDescription className="text-xs">
                 Comparative validation of TriMVPP against Google DeepMind AlphaMissense and REVEL.
               </CardDescription>
             </CardHeader>
-            <CardContent className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-7">
+            <CardContent className="space-y-3">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-[32%]">Model / Algorithm</TableHead>
-                    <TableHead className="w-[22%]">Score (Probability)</TableHead>
-                    <TableHead className="w-[26%]">Classification</TableHead>
-                    <TableHead className="w-[20%] text-right">Alignment</TableHead>
+                    <TableHead className="w-[40%]">Model / Algorithm</TableHead>
+                    <TableHead className="w-[35%]">Prediction</TableHead>
+                    <TableHead className="w-[25%] text-right">Agreement with TriMVPP</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -693,9 +616,6 @@ export const Single: React.FC = () => {
                     <TableCell className="flex items-center gap-2">
                       <span className="h-2 w-2 rounded-full bg-blue-600"></span>
                       <span>TriMVPP (Proposed)</span>
-                    </TableCell>
-                    <TableCell className="font-mono text-blue-700 font-bold">
-                      {currentResult.results.trimvpp.probability.toFixed(3)}
                     </TableCell>
                     <TableCell>
                       <Badge variant={currentResult.results.trimvpp.label === "Pathogenic" ? "destructive" : "success"}>
@@ -705,30 +625,25 @@ export const Single: React.FC = () => {
                     <TableCell className="text-right text-blue-700 font-medium">Anchor Model</TableCell>
                   </TableRow>
                   <SotaRow
-                    label="AlphaMissense (Google DeepMind)"
-                    score={currentResult.sota.alphamissense}
-                    threshold={ALPHAMISSENSE_THRESHOLD}
-                    trimvppProbability={currentResult.results.trimvpp.probability}
+                    tool="alphamissense"
+                    name="AlphaMissense (Google DeepMind)"
+                    label={currentResult.sota.alphamissense_label}
+                    trimvppLabel={currentResult.results.trimvpp.label}
                   />
                   <SotaRow
-                    label="REVEL (Ensemble Predictor)"
-                    score={currentResult.sota.revel}
-                    threshold={REVEL_THRESHOLD}
-                    trimvppProbability={currentResult.results.trimvpp.probability}
+                    tool="revel"
+                    name="REVEL (Ensemble Predictor)"
+                    label={currentResult.sota.revel_label}
+                    trimvppLabel={currentResult.results.trimvpp.label}
                   />
                 </TableBody>
               </Table>
-              </div>
-              <div className="lg:col-span-5 lg:border-l lg:border-slate-100 lg:pl-8">
-                <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-4">Score Comparison</p>
-                <SotaScoreChart
-                  rows={[
-                    { label: "TriMVPP", score: currentResult.results.trimvpp.probability, threshold, anchor: true },
-                    { label: "AlphaMissense", score: currentResult.sota.alphamissense, threshold: ALPHAMISSENSE_THRESHOLD },
-                    { label: "REVEL", score: currentResult.sota.revel, threshold: REVEL_THRESHOLD },
-                  ]}
-                />
-              </div>
+              <p className="text-[11px] text-slate-500 leading-relaxed">
+                Labels follow the published classifications: AlphaMissense classes as defined by its authors
+                (Cheng et al., 2023) and REVEL classes from the ClinGen calibration for the ACMG/AMP PP3 and BP4
+                criteria (Pejaver et al., 2022). Ambiguous or indeterminate predictions are not counted as agreement or
+                disagreement.
+              </p>
             </CardContent>
           </Card>
         </div>
