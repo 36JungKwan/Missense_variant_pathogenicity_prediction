@@ -16,10 +16,15 @@ export interface ModelResults {
   trimvpp: ModelPrediction
 }
 
-/** Điểm SOTA từ dbNSFP; `null` khi dbNSFP không có điểm cho biến thể (hiển thị "N/A"). */
+/**
+ * Nhãn của các công cụ so sánh theo phân loại đã công bố (AlphaMissense: Cheng et al. 2023; REVEL: ngưỡng ClinGen,
+ * Pejaver et al. 2022). Không hiển thị điểm số. `null` khi dbNSFP không có điểm cho biến thể (hiển thị "N/A").
+ */
+export type SotaLabel = "Likely pathogenic" | "Ambiguous" | "Indeterminate" | "Likely benign"
+
 export interface SOTAResults {
-  alphamissense: number | null
-  revel: number | null
+  alphamissense_label: SotaLabel | null
+  revel_label: SotaLabel | null
 }
 
 // ---------------------------------------------------------------------------
@@ -93,7 +98,23 @@ export interface VariantData {
   sota: SOTAResults
   /** null: IG chưa được tính (chỉ tính khi mở trang XAI). */
   ig_analysis: IgAnalysis | null
+  /** 28 đặc trưng dạng bảng, giá trị gốc theo key của /features/meta (null = thiếu dữ liệu). */
+  tabular_features?: TabularValues
 }
+
+/** Một đặc trưng dạng bảng trong danh mục GET /features/meta. */
+export interface FeatureMeta {
+  key: string
+  name: string
+  /** tên ngắn dùng làm tiêu đề cột */
+  short: string
+  group: string
+  /** cách định dạng giá trị: af (tần số), score, delta (0-1), position (bp), geometry */
+  kind: "af" | "score" | "delta" | "position" | "geometry"
+  description: string
+}
+
+export type TabularValues = Record<string, number | null>
 
 export interface VariantPreset extends VariantData {
   id: string
@@ -108,9 +129,10 @@ export interface BatchVariant {
   trimvpp_probability: number
   classification: ClassificationType
   clinvar_ground_truth: ClinVarLabel
-  sota_alphamissense: number | null
+  sota_alphamissense_label: SotaLabel | null
   danger_rank: number
-
+  /** 28 đặc trưng dạng bảng, giá trị gốc */
+  features?: TabularValues
 }
 
 /**

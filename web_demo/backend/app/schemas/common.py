@@ -1,6 +1,7 @@
 from typing import List, Optional
 from pydantic import BaseModel, Field
 from app.core.constants import PredictionLabel
+from app.core.sota_labels import SotaLabel
 
 
 class TriMVPPScore(BaseModel):
@@ -13,9 +14,10 @@ class ModelResults(BaseModel):
 
 
 class SotaScores(BaseModel):
-    # None = dbNSFP không có điểm cho biến thể này (Frontend hiển thị "N/A").
-    alphamissense: Optional[float] = Field(None, ge=0.0, le=1.0)
-    revel: Optional[float] = Field(None, ge=0.0, le=1.0)
+    """Chỉ nhãn của AlphaMissense và REVEL (theo phân loại đã công bố, xem app/core/sota_labels.py); điểm số được
+    lưu trong DB nhưng không gửi ra giao diện. None = dbNSFP không có điểm cho biến thể này (hiển thị "N/A")."""
+    alphamissense_label: Optional[SotaLabel] = None
+    revel_label: Optional[SotaLabel] = None
 
 
 class IgModality(BaseModel):

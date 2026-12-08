@@ -16,6 +16,8 @@ import type {
   IgToken,
   SingleVariantRequest,
   SingleVariantResponse,
+  SotaLabel,
+  SOTAResults,
   VariantData,
   XaiResponse,
 } from "@/types"
@@ -23,6 +25,21 @@ import type {
 type BaseVariant = Omit<VariantData, "ig_analysis">
 
 const memoryCache = new Map<string, VariantData>()
+
+// Dữ liệu demo lưu điểm giả lập; chuyển sang nhãn theo đúng phân loại backend dùng (chỉ ở chế độ offline).
+const amLabel = (s?: number | null): SotaLabel | null =>
+  s == null ? null : s > 0.564 ? "Likely pathogenic" : s < 0.34 ? "Likely benign" : "Ambiguous"
+const revelLabel = (s?: number | null): SotaLabel | null =>
+  s == null ? null : s >= 0.644 ? "Likely pathogenic" : s <= 0.29 ? "Likely benign" : "Indeterminate"
+const toSota = (s: { alphamissense?: number | null; revel?: number | null }): SOTAResults => ({
+  alphamissense_label: amLabel(s.alphamissense),
+  revel_label: revelLabel(s.revel),
+})
+type MockBatchRow = Omit<BatchVariant, "sota_alphamissense_label"> & { sota_alphamissense: number }
+const toBatchVariant = ({ sota_alphamissense, ...rest }: MockBatchRow): BatchVariant => ({
+  ...rest,
+  sota_alphamissense_label: amLabel(sota_alphamissense),
+})
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 function resolveBaseVariant(variantId: string): BaseVariant {
@@ -41,7 +58,7 @@ function resolveBaseVariant(variantId: string): BaseVariant {
           label: preset.results.trimvpp.label as ClassificationType,
         },
       },
-      sota: preset.sota,
+      sota: toSota(preset.sota),
     }
   }
 
@@ -55,14 +72,15 @@ function resolveBaseVariant(variantId: string): BaseVariant {
       results: {
         trimvpp: { probability: batch.trimvpp_probability, label: batch.classification as ClassificationType },
       },
-      sota: {
+      sota: toSota({
         alphamissense: batch.sota_alphamissense,
         revel: Number(Math.max(0.05, batch.sota_alphamissense - 0.06).toFixed(2)),
-      },
+      }),
     }
   }
 
-  return { ...(mockData.single_variant as BaseVariant), variant_id: variantId.trim() }
+  const single = mockData.single_variant
+  return { ...(single as unknown as BaseVariant), sota: toSota(single.sota), variant_id: variantId.trim() }
 }
 
 // --- IG / attention giả lập (chỉ để trình diễn giao diện offline; không phải kết quả của model) ---
@@ -220,7 +238,7 @@ export function mockVcfStream(
   onEvent: (event: BatchStreamEvent) => void,
   intervalMs: number
 ): { cancel: () => void } {
-  const pool = mockData.batch_variants as BatchVariant[]
+  const pool = (mockData.batch_variants as MockBatchRow[]).map(toBatchVariant)
   const events: Array<{ kind: "valid"; item: BatchVariant } | { kind: "skip"; reason: string }> = [
     ...pool.map((item) => ({ kind: "valid" as const, item })),
     { kind: "skip", reason: "synonymous_variant (filtered by Gatekeeper)" },
@@ -228,14 +246,14 @@ export function mockVcfStream(
       kind: "valid",
       item: { id: 9, variant_id: "chr13:32332592:A>C", gene: "BRCA2", consequence: "p.Asn372His",
         trimvpp_probability: 0.08, classification: "Benign", clinvar_ground_truth: "Benign",
-        sota_alphamissense: 0.12, danger_rank: 9 },
+        sota_alphamissense_label: "Likely benign", danger_rank: 9 },
     },
     { kind: "skip", reason: "intron_variant (filtered by Gatekeeper)" },
     {
       kind: "valid",
       item: { id: 10, variant_id: "chr19:11216264:G>A", gene: "LDLR", consequence: "p.Cys167Tyr",
         trimvpp_probability: 0.87, classification: "Pathogenic", clinvar_ground_truth: "Pathogenic",
-        sota_alphamissense: 0.83, danger_rank: 10 },
+        sota_alphamissense_label: "Likely pathogenic", danger_rank: 10 },
     },
   ]
 

@@ -1,6 +1,7 @@
 from typing import Optional, Literal, Dict
 from pydantic import BaseModel
 from app.core.constants import ClassificationLabel, PredictionLabel
+from app.core.sota_labels import SotaLabel
 
 
 class BatchVariant(BaseModel):
@@ -11,8 +12,11 @@ class BatchVariant(BaseModel):
     trimvpp_probability: float
     classification: PredictionLabel
     clinvar_ground_truth: ClassificationLabel
-    sota_alphamissense: Optional[float] = None
+    # Chỉ nhãn AlphaMissense (phân loại của tác giả), không gửi điểm số
+    sota_alphamissense_label: Optional[SotaLabel] = None
     danger_rank: int
+    # 28 đặc trưng dạng bảng, giá trị gốc (None = thiếu dữ liệu)
+    features: Dict[str, Optional[float]] = {}
 
 
 class BatchStreamEvent(BaseModel):
