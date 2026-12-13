@@ -1,0 +1,61 @@
+Assay,Subset,N_SNVs,N_Residues,Model,Seed,Spearman_Rho
+abundance,All matched SNVs,505,230,Full TriMVPP,5,0.4712621572716278
+abundance,All matched SNVs,505,230,Full TriMVPP,6,0.48226207713939095
+abundance,All matched SNVs,505,230,Full TriMVPP,7,0.46180049681986834
+abundance,All matched SNVs,505,230,Full TriMVPP,37,0.472960215276186
+abundance,All matched SNVs,505,230,Full TriMVPP,42,0.461222240236446
+abundance,All matched SNVs,505,230,Drop_AF,5,0.462867187339852
+abundance,All matched SNVs,505,230,Drop_AF,6,0.4472656271838364
+abundance,All matched SNVs,505,230,Drop_AF,7,0.4720245316457112
+abundance,All matched SNVs,505,230,Drop_AF,37,0.463790198895666
+abundance,All matched SNVs,505,230,Drop_AF,42,0.47001600781196134
+abundance,All matched SNVs,505,230,AF-dropout 0.8,5,0.45325085303561413
+abundance,All matched SNVs,505,230,AF-dropout 0.8,6,0.4737763527905586
+abundance,All matched SNVs,505,230,AF-dropout 0.8,7,0.4740826256538697
+abundance,All matched SNVs,505,230,AF-dropout 0.8,37,0.45414628419363673
+abundance,All matched SNVs,505,230,AF-dropout 0.8,42,0.4722156377128396
+abundance,Both AF values zero,452,224,Full TriMVPP,5,0.4823500701002012
+abundance,Both AF values zero,452,224,Full TriMVPP,6,0.486988807488305
+abundance,Both AF values zero,452,224,Full TriMVPP,7,0.4711796494872984
+abundance,Both AF values zero,452,224,Full TriMVPP,37,0.48236631354288584
+abundance,Both AF values zero,452,224,Full TriMVPP,42,0.46895273846900737
+abundance,Both AF values zero,452,224,Drop_AF,5,0.4759882283121126
+abundance,Both AF values zero,452,224,Drop_AF,6,0.4626921258157294
+abundance,Both AF values zero,452,224,Drop_AF,7,0.48263842369473864
+abundance,Both AF values zero,452,224,Drop_AF,37,0.47501674049203074
+abundance,Both AF values zero,452,224,Drop_AF,42,0.48052703604082064
+abundance,Both AF values zero,452,224,AF-dropout 0.8,5,0.46447513603233503
+abundance,Both AF values zero,452,224,AF-dropout 0.8,6,0.4816184654416858
+abundance,Both AF values zero,452,224,AF-dropout 0.8,7,0.4820540496007166
+abundance,Both AF values zero,452,224,AF-dropout 0.8,37,0.46049068451556785
+abundance,Both AF values zero,452,224,AF-dropout 0.8,42,0.4819746516528742
+activity,All matched SNVs,723,255,Full TriMVPP,5,0.3526257810842461
+activity,All matched SNVs,723,255,Full TriMVPP,6,0.3543716808741831
+activity,All matched SNVs,723,255,Full TriMVPP,7,0.36329651637331145
+activity,All matched SNVs,723,255,Full TriMVPP,37,0.37407022247347
+activity,All matched SNVs,723,255,Full TriMVPP,42,0.36584128930759097
+activity,All matched SNVs,723,255,Drop_AF,5,0.3740818118493716
+activity,All matched SNVs,723,255,Drop_AF,6,0.3580862504850868
+activity,All matched SNVs,723,255,Drop_AF,7,0.36849046188012946
+activity,All matched SNVs,723,255,Drop_AF,37,0.36855066313138835
+activity,All matched SNVs,723,255,Drop_AF,42,0.3766505573283243
+activity,All matched SNVs,723,255,AF-dropout 0.8,5,0.3412258041613924
+activity,All matched SNVs,723,255,AF-dropout 0.8,6,0.3690860922980437
+activity,All matched SNVs,723,255,AF-dropout 0.8,7,0.3718406170602852
+activity,All matched SNVs,723,255,AF-dropout 0.8,37,0.3701106566311773
+activity,All matched SNVs,723,255,AF-dropout 0.8,42,0.3723444215190007
+activity,Both AF values zero,656,251,Full TriMVPP,5,0.37222841422181874
+activity,Both AF values zero,656,251,Full TriMVPP,6,0.3730144297678468
+activity,Both AF values zero,656,251,Full TriMVPP,7,0.38295879528909277
+activity,Both AF values zero,656,251,Full TriMVPP,37,0.39409891102989253
+activity,Both AF values zero,656,251,Full TriMVPP,42,0.3831299750307971
+activity,Both AF values zero,656,251,Drop_AF,5,0.3901462190403563
+activity,Both AF values zero,656,251,Drop_AF,6,0.372067181353608
+activity,Both AF values zero,656,251,Drop_AF,7,0.38529622554408127
+activity,Both AF values zero,656,251,Drop_AF,37,0.3857696372111688
+activity,Both AF values zero,656,251,Drop_AF,42,0.3921508116053659
+activity,Both AF values zero,656,251,AF-dropout 0.8,5,0.3560102920385055
+activity,Both AF values zero,656,251,AF-dropout 0.8,6,0.3870501483954503
+activity,Both AF values zero,656,251,AF-dropout 0.8,7,0.39086511444430566
+activity,Both AF values zero,656,251,AF-dropout 0.8,37,0.3907261132634332
+activity,Both AF values zero,656,251,AF-dropout 0.8,42,0.3899378873010732

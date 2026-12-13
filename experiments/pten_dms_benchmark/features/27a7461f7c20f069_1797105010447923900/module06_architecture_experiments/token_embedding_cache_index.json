@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "cache_root": "D:\\Missense_variant_pathogenicity_prediction\\experiments\\pten_dms_benchmark\\features\\27a7461f7c20f069_1797105010447923900\\token_cache",
+  "models": {
+    "nt_v1_500m_dna_1001": {
+      "pten": {
+        "status": "complete",
+        "path": "D:\\Missense_variant_pathogenicity_prediction\\experiments\\pten_dms_benchmark\\features\\27a7461f7c20f069_1797105010447923900\\token_cache\\nt_v1_500m_dna_1001\\pten",
+        "manifest": "D:\\Missense_variant_pathogenicity_prediction\\experiments\\pten_dms_benchmark\\features\\27a7461f7c20f069_1797105010447923900\\token_cache\\nt_v1_500m_dna_1001\\pten\\manifest.json",
+        "n_samples": 723,
+        "n_shards": 362,
+        "hidden_size": 1280,
+        "storage_bytes": 639567904,
+        "estimated_storage_bytes": 687638937,
+        "elapsed_seconds": 10.72727920000034
+      }
+    },
+    "esm1b_650m_prot_501": {
+      "pten": {
+        "status": "complete",
+        "path": "D:\\Missense_variant_pathogenicity_prediction\\experiments\\pten_dms_benchmark\\features\\27a7461f7c20f069_1797105010447923900\\token_cache\\esm1b_650m_prot_501\\pten",
+        "manifest": "D:\\Missense_variant_pathogenicity_prediction\\experiments\\pten_dms_benchmark\\features\\27a7461f7c20f069_1797105010447923900\\token_cache\\esm1b_650m_prot_501\\pten\\manifest.json",
+        "n_samples": 723,
+        "n_shards": 46,
+        "hidden_size": 1280,
+        "storage_bytes": 1865851808,
+        "estimated_storage_bytes": 2010944102,
+        "elapsed_seconds": 15.211730199998783
+      }
+    }
+  },
+  "updated_at": "2026-12-13T07:05:51.212621+00:00",
+  "index_path": "D:\\Missense_variant_pathogenicity_prediction\\experiments\\pten_dms_benchmark\\features\\27a7461f7c20f069_1797105010447923900\\module06_architecture_experiments\\token_embedding_cache_index.json"
+}

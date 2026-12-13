@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "model_name": "nt_v1_500m_dna_1001",
+  "sequence_length": 1001,
+  "split": "pten",
+  "token_cache_manifest_sha256": "b58a55a27f3a170677d2cd48eb7856e843075f6fb13bca16d5449c705051056f",
+  "pooling": "hidden_state_at_variant_token_index",
+  "llr": "zero_placeholder_not_used_by_selected_geometry_features",
+  "n_samples": 723,
+  "hidden_size": 1280
+}
