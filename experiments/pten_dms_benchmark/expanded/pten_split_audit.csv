@@ -1,0 +1,4 @@
+Split,Rows,PTEN_Rows,Cohort_SNV_Overlap
+train3,23208,0,0
+val,13701,0,0
+test,6095,0,0

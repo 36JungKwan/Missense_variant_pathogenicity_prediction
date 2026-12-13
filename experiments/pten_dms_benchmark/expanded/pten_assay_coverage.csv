@@ -1,0 +1,5 @@
+Cohort,Assay,ProteinGym_ID,Cohort_SNVs,Assay_Matches,Common_SNVs,Common_Both_AF_Zero
+Reference,abundance,PTEN_HUMAN_Matreyek_2021,723,505,505,452
+Expanded,abundance,PTEN_HUMAN_Matreyek_2021,962,698,698,629
+Reference,activity,PTEN_HUMAN_Mighell_2018,723,723,723,656
+Expanded,activity,PTEN_HUMAN_Mighell_2018,962,929,929,846

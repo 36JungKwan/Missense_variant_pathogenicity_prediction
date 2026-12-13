@@ -1,0 +1,121 @@
+Cohort,Assay,Subset,N_SNVs,N_Residues,Model,Seed,Spearman_Rho
+Reference,abundance,All matched SNVs,505,230,Full TriMVPP,5,0.4712621572716278
+Reference,abundance,All matched SNVs,505,230,Full TriMVPP,6,0.48226207713939095
+Reference,abundance,All matched SNVs,505,230,Full TriMVPP,7,0.46180049681986834
+Reference,abundance,All matched SNVs,505,230,Full TriMVPP,37,0.472960215276186
+Reference,abundance,All matched SNVs,505,230,Full TriMVPP,42,0.461222240236446
+Reference,abundance,All matched SNVs,505,230,Drop_AF,5,0.462867187339852
+Reference,abundance,All matched SNVs,505,230,Drop_AF,6,0.4472656271838364
+Reference,abundance,All matched SNVs,505,230,Drop_AF,7,0.4720245316457112
+Reference,abundance,All matched SNVs,505,230,Drop_AF,37,0.463790198895666
+Reference,abundance,All matched SNVs,505,230,Drop_AF,42,0.47001600781196134
+Reference,abundance,All matched SNVs,505,230,AF-dropout 0.8,5,0.45325085303561413
+Reference,abundance,All matched SNVs,505,230,AF-dropout 0.8,6,0.4737763527905586
+Reference,abundance,All matched SNVs,505,230,AF-dropout 0.8,7,0.4740826256538697
+Reference,abundance,All matched SNVs,505,230,AF-dropout 0.8,37,0.45414628419363673
+Reference,abundance,All matched SNVs,505,230,AF-dropout 0.8,42,0.4722156377128396
+Reference,abundance,Both AF values zero,452,224,Full TriMVPP,5,0.4823500701002012
+Reference,abundance,Both AF values zero,452,224,Full TriMVPP,6,0.486988807488305
+Reference,abundance,Both AF values zero,452,224,Full TriMVPP,7,0.4711796494872984
+Reference,abundance,Both AF values zero,452,224,Full TriMVPP,37,0.48236631354288584
+Reference,abundance,Both AF values zero,452,224,Full TriMVPP,42,0.46895273846900737
+Reference,abundance,Both AF values zero,452,224,Drop_AF,5,0.4759882283121126
+Reference,abundance,Both AF values zero,452,224,Drop_AF,6,0.4626921258157294
+Reference,abundance,Both AF values zero,452,224,Drop_AF,7,0.48263842369473864
+Reference,abundance,Both AF values zero,452,224,Drop_AF,37,0.47501674049203074
+Reference,abundance,Both AF values zero,452,224,Drop_AF,42,0.48052703604082064
+Reference,abundance,Both AF values zero,452,224,AF-dropout 0.8,5,0.46447513603233503
+Reference,abundance,Both AF values zero,452,224,AF-dropout 0.8,6,0.4816184654416858
+Reference,abundance,Both AF values zero,452,224,AF-dropout 0.8,7,0.4820540496007166
+Reference,abundance,Both AF values zero,452,224,AF-dropout 0.8,37,0.46049068451556785
+Reference,abundance,Both AF values zero,452,224,AF-dropout 0.8,42,0.4819746516528742
+Expanded,abundance,All matched SNVs,698,250,Full TriMVPP,5,0.47939425683341375
+Expanded,abundance,All matched SNVs,698,250,Full TriMVPP,6,0.4882501525262509
+Expanded,abundance,All matched SNVs,698,250,Full TriMVPP,7,0.4750630309069849
+Expanded,abundance,All matched SNVs,698,250,Full TriMVPP,37,0.4852402517709334
+Expanded,abundance,All matched SNVs,698,250,Full TriMVPP,42,0.47947418209746945
+Expanded,abundance,All matched SNVs,698,250,Drop_AF,5,0.4807963541587959
+Expanded,abundance,All matched SNVs,698,250,Drop_AF,6,0.4691112452667548
+Expanded,abundance,All matched SNVs,698,250,Drop_AF,7,0.4943587010740164
+Expanded,abundance,All matched SNVs,698,250,Drop_AF,37,0.4840706081660665
+Expanded,abundance,All matched SNVs,698,250,Drop_AF,42,0.4882387547954386
+Expanded,abundance,All matched SNVs,698,250,AF-dropout 0.8,5,0.4772133028068226
+Expanded,abundance,All matched SNVs,698,250,AF-dropout 0.8,6,0.49350034255385933
+Expanded,abundance,All matched SNVs,698,250,AF-dropout 0.8,7,0.4947289156028644
+Expanded,abundance,All matched SNVs,698,250,AF-dropout 0.8,37,0.472587359085518
+Expanded,abundance,All matched SNVs,698,250,AF-dropout 0.8,42,0.4916899735705853
+Expanded,abundance,Both AF values zero,629,247,Full TriMVPP,5,0.48896921382218667
+Expanded,abundance,Both AF values zero,629,247,Full TriMVPP,6,0.49541726394107455
+Expanded,abundance,Both AF values zero,629,247,Full TriMVPP,7,0.48333003606557146
+Expanded,abundance,Both AF values zero,629,247,Full TriMVPP,37,0.49474485518637473
+Expanded,abundance,Both AF values zero,629,247,Full TriMVPP,42,0.48763232856135447
+Expanded,abundance,Both AF values zero,629,247,Drop_AF,5,0.49154840011549256
+Expanded,abundance,Both AF values zero,629,247,Drop_AF,6,0.4803499698423866
+Expanded,abundance,Both AF values zero,629,247,Drop_AF,7,0.5026282324229359
+Expanded,abundance,Both AF values zero,629,247,Drop_AF,37,0.4945218842600789
+Expanded,abundance,Both AF values zero,629,247,Drop_AF,42,0.4976467803226084
+Expanded,abundance,Both AF values zero,629,247,AF-dropout 0.8,5,0.4901168100754119
+Expanded,abundance,Both AF values zero,629,247,AF-dropout 0.8,6,0.5012189201873424
+Expanded,abundance,Both AF values zero,629,247,AF-dropout 0.8,7,0.5000694192300538
+Expanded,abundance,Both AF values zero,629,247,AF-dropout 0.8,37,0.4788931846662788
+Expanded,abundance,Both AF values zero,629,247,AF-dropout 0.8,42,0.5008285040747226
+Reference,activity,All matched SNVs,723,255,Full TriMVPP,5,0.3526257810842461
+Reference,activity,All matched SNVs,723,255,Full TriMVPP,6,0.3543716808741831
+Reference,activity,All matched SNVs,723,255,Full TriMVPP,7,0.36329651637331145
+Reference,activity,All matched SNVs,723,255,Full TriMVPP,37,0.37407022247347
+Reference,activity,All matched SNVs,723,255,Full TriMVPP,42,0.36584128930759097
+Reference,activity,All matched SNVs,723,255,Drop_AF,5,0.3740818118493716
+Reference,activity,All matched SNVs,723,255,Drop_AF,6,0.3580862504850868
+Reference,activity,All matched SNVs,723,255,Drop_AF,7,0.36849046188012946
+Reference,activity,All matched SNVs,723,255,Drop_AF,37,0.36855066313138835
+Reference,activity,All matched SNVs,723,255,Drop_AF,42,0.3766505573283243
+Reference,activity,All matched SNVs,723,255,AF-dropout 0.8,5,0.3412258041613924
+Reference,activity,All matched SNVs,723,255,AF-dropout 0.8,6,0.3690860922980437
+Reference,activity,All matched SNVs,723,255,AF-dropout 0.8,7,0.3718406170602852
+Reference,activity,All matched SNVs,723,255,AF-dropout 0.8,37,0.3701106566311773
+Reference,activity,All matched SNVs,723,255,AF-dropout 0.8,42,0.3723444215190007
+Reference,activity,Both AF values zero,656,251,Full TriMVPP,5,0.37222841422181874
+Reference,activity,Both AF values zero,656,251,Full TriMVPP,6,0.3730144297678468
+Reference,activity,Both AF values zero,656,251,Full TriMVPP,7,0.38295879528909277
+Reference,activity,Both AF values zero,656,251,Full TriMVPP,37,0.39409891102989253
+Reference,activity,Both AF values zero,656,251,Full TriMVPP,42,0.3831299750307971
+Reference,activity,Both AF values zero,656,251,Drop_AF,5,0.3901462190403563
+Reference,activity,Both AF values zero,656,251,Drop_AF,6,0.372067181353608
+Reference,activity,Both AF values zero,656,251,Drop_AF,7,0.38529622554408127
+Reference,activity,Both AF values zero,656,251,Drop_AF,37,0.3857696372111688
+Reference,activity,Both AF values zero,656,251,Drop_AF,42,0.3921508116053659
+Reference,activity,Both AF values zero,656,251,AF-dropout 0.8,5,0.3560102920385055
+Reference,activity,Both AF values zero,656,251,AF-dropout 0.8,6,0.3870501483954503
+Reference,activity,Both AF values zero,656,251,AF-dropout 0.8,7,0.39086511444430566
+Reference,activity,Both AF values zero,656,251,AF-dropout 0.8,37,0.3907261132634332
+Reference,activity,Both AF values zero,656,251,AF-dropout 0.8,42,0.3899378873010732
+Expanded,activity,All matched SNVs,929,268,Full TriMVPP,5,0.3853070897505836
+Expanded,activity,All matched SNVs,929,268,Full TriMVPP,6,0.3846178970557298
+Expanded,activity,All matched SNVs,929,268,Full TriMVPP,7,0.3981216810618787
+Expanded,activity,All matched SNVs,929,268,Full TriMVPP,37,0.4074215430411165
+Expanded,activity,All matched SNVs,929,268,Full TriMVPP,42,0.4065377943803492
+Expanded,activity,All matched SNVs,929,268,Drop_AF,5,0.40713749941305993
+Expanded,activity,All matched SNVs,929,268,Drop_AF,6,0.3972312271874234
+Expanded,activity,All matched SNVs,929,268,Drop_AF,7,0.41370189613003616
+Expanded,activity,All matched SNVs,929,268,Drop_AF,37,0.40510276639867304
+Expanded,activity,All matched SNVs,929,268,Drop_AF,42,0.41364187848073136
+Expanded,activity,All matched SNVs,929,268,AF-dropout 0.8,5,0.3825445117771709
+Expanded,activity,All matched SNVs,929,268,AF-dropout 0.8,6,0.40890899292221666
+Expanded,activity,All matched SNVs,929,268,AF-dropout 0.8,7,0.41006582188732094
+Expanded,activity,All matched SNVs,929,268,AF-dropout 0.8,37,0.40573533895205044
+Expanded,activity,All matched SNVs,929,268,AF-dropout 0.8,42,0.41135846884709265
+Expanded,activity,Both AF values zero,846,264,Full TriMVPP,5,0.39773714554917455
+Expanded,activity,Both AF values zero,846,264,Full TriMVPP,6,0.3951881496234666
+Expanded,activity,Both AF values zero,846,264,Full TriMVPP,7,0.4109232453353483
+Expanded,activity,Both AF values zero,846,264,Full TriMVPP,37,0.4211291283785853
+Expanded,activity,Both AF values zero,846,264,Full TriMVPP,42,0.4191500530375247
+Expanded,activity,Both AF values zero,846,264,Drop_AF,5,0.41929417316450435
+Expanded,activity,Both AF values zero,846,264,Drop_AF,6,0.4091611726524786
+Expanded,activity,Both AF values zero,846,264,Drop_AF,7,0.42560841640930325
+Expanded,activity,Both AF values zero,846,264,Drop_AF,37,0.41718902244008543
+Expanded,activity,Both AF values zero,846,264,Drop_AF,42,0.42494687490234745
+Expanded,activity,Both AF values zero,846,264,AF-dropout 0.8,5,0.391180343691325
+Expanded,activity,Both AF values zero,846,264,AF-dropout 0.8,6,0.42058313863185437
+Expanded,activity,Both AF values zero,846,264,AF-dropout 0.8,7,0.4210527974284942
+Expanded,activity,Both AF values zero,846,264,AF-dropout 0.8,37,0.4186140319959465
+Expanded,activity,Both AF values zero,846,264,AF-dropout 0.8,42,0.4226022077045219
