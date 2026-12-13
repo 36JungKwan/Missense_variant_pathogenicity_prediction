@@ -147,6 +147,9 @@ class CrossAttentionThreeModalities(nn.Module):
             return (tokens * valid).sum(dim=1) / valid.sum(dim=1).clamp_min(1.0)
         raise ValueError(f"Unsupported Cross-Attention pooling mode: {mode}")
 
+    def _bio_token_mask(self, bio_tokens):
+        return torch.ones(bio_tokens.shape[:2], dtype=torch.bool, device=bio_tokens.device)
+
     def encode_features(self, v_dna, v_prot, bio_features, geom_features=None,
                         token_dna=None, token_dna_mask=None, token_dna_variant_index=None,
                         token_protein=None, token_protein_mask=None,
@@ -162,7 +165,7 @@ class CrossAttentionThreeModalities(nn.Module):
             self.k_radius, self.protein_modality,
         )
         bio = self.bio_tokenizer(bio_features) + self.bio_modality.view(1, 1, -1)
-        bio_mask = torch.ones(bio.shape[:2], dtype=torch.bool, device=bio.device)
+        bio_mask = self._bio_token_mask(bio)
         if geom_features is not None:
             geometry = self.geom_tokenizer(geom_features) + self.geometry_modality.view(1, 1, -1)
             bio = torch.cat((bio, geometry), dim=1)

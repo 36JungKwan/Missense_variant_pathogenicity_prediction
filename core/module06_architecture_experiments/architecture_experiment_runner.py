@@ -283,6 +283,8 @@ def _attach_token_cache(loader, context, split_name, is_train=False, window_radi
             batch_size=context.get("token_batch_size"),
             radius=window_radius,
             modalities=token_modalities,
+            write_cache=context.get("write_window_cache", True),
+            prepared_datasets=context.get("prepared_window_datasets"),
         )
     from core.module06_architecture_experiments.token_topk_experiment import (
         add_token_cache_to_loader,

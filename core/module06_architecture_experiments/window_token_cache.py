@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from copy import copy
 from pathlib import Path
 import time
 
@@ -14,7 +15,7 @@ from core.module06_architecture_experiments.token_embedding_cache import _atomic
 from core.module06_architecture_experiments.token_topk_experiment import _TokenCacheDataset
 
 
-def _window_shard(source_path, destination, radius):
+def _window_shard(source_path, destination, radius, write_cache=True):
     source_path = Path(source_path)
     stat = source_path.stat()
     signature = {
@@ -48,13 +49,14 @@ def _window_shard(source_path, destination, radius):
         "hidden": torch.stack(windows, dim=1),
         "mask": torch.stack(masks, dim=1),
     }
-    _atomic_torch_save(cached, destination)
+    if write_cache:
+        _atomic_torch_save(cached, destination)
     return cached
 
 
 class _WindowTokenDataset(_TokenCacheDataset):
     def __init__(self, base_dataset, cache_index, split_name, dna_model_name,
-                 protein_model_name, radius, modalities=None):
+                 protein_model_name, radius, modalities=None, write_cache=True):
         super().__init__(
             base_dataset, cache_index, split_name, dna_model_name, protein_model_name
         )
@@ -84,7 +86,7 @@ class _WindowTokenDataset(_TokenCacheDataset):
             ):
                 path = Path(path)
                 destination = path.parent / f"_window_cache_v1_k{self.radius}" / path.name
-                shard = _window_shard(path, destination, self.radius)
+                shard = _window_shard(path, destination, self.radius, write_cache)
                 expected_shape = (len(shard["variant_ids"]), 2, width, hidden_size)
                 if (
                     shard["hidden"].shape != expected_shape
@@ -125,11 +127,28 @@ class _WindowTokenDataset(_TokenCacheDataset):
 
 def add_window_cache_to_loader(loader, token_index, split_name, dna_model_name,
                                protein_model_name, is_train, batch_size, radius,
-                               modalities=None):
-    dataset = _WindowTokenDataset(
-        loader.dataset, token_index, split_name, dna_model_name, protein_model_name,
-        radius, modalities=modalities,
-    )
+                               modalities=None, write_cache=True, prepared_datasets=None):
+    dataset = None
+    if prepared_datasets is not None:
+        # The windows depend on the token sources and variant order. Each
+        # caller keeps its own labels and feature columns through its base dataset.
+        cache_key = (
+            id(token_index), split_name, dna_model_name, protein_model_name, radius,
+            tuple(modalities or ()),
+            tuple(loader.dataset.df["Variant_ID"].astype(str)),
+        )
+        prepared = prepared_datasets.get(cache_key)
+        if prepared is not None:
+            dataset = copy(prepared)
+            dataset.base_dataset = loader.dataset
+            dataset.df = loader.dataset.df
+    if dataset is None:
+        dataset = _WindowTokenDataset(
+            loader.dataset, token_index, split_name, dna_model_name, protein_model_name,
+            radius, modalities=modalities, write_cache=write_cache,
+        )
+        if prepared_datasets is not None:
+            prepared_datasets[cache_key] = dataset
     sampler = (
         RandomSampler(dataset, generator=loader.generator)
         if is_train else SequentialSampler(dataset)
