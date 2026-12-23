@@ -1,0 +1,6 @@
+dataset,scenario,Full,AF-dropout 0.8,AF-dropout 0.9,Drop_AF
+Test,observed AF,0.8343,0.8221,0.8219,0.7456
+Test,AF set to 0,0.6465,0.6969,0.704,0.7456
+ProteinGym,observed AF,0.682,0.6977,0.7028,0.6958
+ProteinGym,AF set to 0,0.6161,0.6709,0.6707,0.6958
+ClinVarHQ,observed AF,0.8845,0.8404,0.8503,0.7189

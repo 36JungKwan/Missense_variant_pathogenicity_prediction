@@ -1,0 +1,11 @@
+Assay,N_SNVs,Model,rho,ci_low,ci_high
+abundance,698,Full TriMVPP,0.486516,0.41298,0.555544
+abundance,698,Drop_AF,0.491914,0.411615,0.560684
+abundance,698,AF-dropout 0.8,0.491866,0.411794,0.560022
+abundance,698,REVEL,0.46406,0.387005,0.537635
+abundance,698,AlphaMissense,0.493722,0.414363,0.572272
+activity,929,Full TriMVPP,0.401247,0.328952,0.46709
+activity,929,Drop_AF,0.411874,0.336623,0.476896
+activity,929,AF-dropout 0.8,0.410487,0.335948,0.477697
+activity,929,REVEL,0.404405,0.331204,0.472677
+activity,929,AlphaMissense,0.447609,0.370409,0.515782

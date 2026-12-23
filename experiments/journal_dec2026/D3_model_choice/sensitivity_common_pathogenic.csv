@@ -1,0 +1,17 @@
+dataset,model,n_pathogenic,sensitivity
+Test,Full,30,0.166667
+Test,Drop_AF,30,0.733333
+Test,REVEL,30,0.666667
+Test,AlphaMissense,30,0.566667
+ClinVarHQ,Full,10,0.2
+ClinVarHQ,Drop_AF,10,0.9
+ClinVarHQ,REVEL,10,0.9
+ClinVarHQ,AlphaMissense,10,0.8
+ProteinGym,Full,10,0.2
+ProteinGym,Drop_AF,10,0.9
+ProteinGym,REVEL,10,0.8
+ProteinGym,AlphaMissense,10,0.6
+UniProt,Full,48,0.041667
+UniProt,Drop_AF,48,0.395833
+UniProt,REVEL,48,0.666667
+UniProt,AlphaMissense,48,0.354167
