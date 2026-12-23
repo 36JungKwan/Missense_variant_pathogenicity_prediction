@@ -1,0 +1,7 @@
+statistic,reference,n_cells,rho,ci_low,ci_high,n_bootstrap
+mean_probability,blosum62,136,-0.640745,-0.681498,-0.524815,2000
+mean_probability,grantham,136,0.62154,0.505216,0.669507,2000
+error_rate,blosum62,136,-0.051421,-0.179926,0.081458,2000
+error_rate,grantham,136,-0.062237,-0.165319,0.08635,2000
+label_rate,blosum62,136,-0.654547,-0.677326,-0.504489,2000
+label_rate,grantham,136,0.634106,0.485003,0.668789,2000

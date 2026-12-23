@@ -1,0 +1,25 @@
+dataset,inheritance,n,n_positive,n_negative,n_genes,model,n_pathogenic_common,n_pathogenic_rare,miss_rate_common,miss_rate_rare
+Test,AD,2074,817,1257,107,TriMVPP,0,817,,0.078335
+Test,AD,2074,817,1257,107,TriMVPP Drop_AF,0,817,,0.173807
+Test,AR,1521,594,927,193,TriMVPP,17,577,0.882353,0.097054
+Test,AR,1521,594,927,193,TriMVPP Drop_AF,17,577,0.294118,0.190641
+Test,not_in_gencc,2221,49,2172,609,TriMVPP,2,47,1.0,0.489362
+Test,not_in_gencc,2221,49,2172,609,TriMVPP Drop_AF,2,47,1.0,0.638298
+ClinVarHQ,AD,327,174,153,64,TriMVPP,1,173,1.0,0.046243
+ClinVarHQ,AD,327,174,153,64,TriMVPP Drop_AF,1,173,0.0,0.150289
+ClinVarHQ,AR,210,102,108,97,TriMVPP,2,100,0.5,0.06
+ClinVarHQ,AR,210,102,108,97,TriMVPP Drop_AF,2,100,0.5,0.15
+ClinVarHQ,not_in_gencc,73,0,73,58,TriMVPP,0,0,,
+ClinVarHQ,not_in_gencc,73,0,73,58,TriMVPP Drop_AF,0,0,,
+ProteinGym,AD,847,383,464,63,TriMVPP,0,383,,0.057441
+ProteinGym,AD,847,383,464,63,TriMVPP Drop_AF,0,383,,0.169713
+ProteinGym,AR,482,200,282,88,TriMVPP,4,196,0.75,0.091837
+ProteinGym,AR,482,200,282,88,TriMVPP Drop_AF,4,196,0.0,0.168367
+ProteinGym,not_in_gencc,26,7,19,8,TriMVPP,1,6,1.0,0.5
+ProteinGym,not_in_gencc,26,7,19,8,TriMVPP Drop_AF,1,6,1.0,0.666667
+UniProt,AD,301,221,80,65,TriMVPP,9,212,1.0,0.188679
+UniProt,AD,301,221,80,65,TriMVPP Drop_AF,9,212,0.888889,0.301887
+UniProt,AR,454,316,138,127,TriMVPP,22,294,0.909091,0.102041
+UniProt,AR,454,316,138,127,TriMVPP Drop_AF,22,294,0.545455,0.176871
+UniProt,not_in_gencc,441,18,423,250,TriMVPP,4,14,1.0,0.357143
+UniProt,not_in_gencc,441,18,423,250,TriMVPP Drop_AF,4,14,1.0,0.571429

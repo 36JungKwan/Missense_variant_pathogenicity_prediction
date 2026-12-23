@@ -1,0 +1,5 @@
+dataset,n,not_in_gencc,AD,AR,ambiguous,n_genes
+Test,6095,2221,2074,1521,279,934
+ClinVarHQ,703,73,327,210,93,238
+ProteinGym,1472,26,847,482,117,174
+UniProt,1333,441,301,454,137,466

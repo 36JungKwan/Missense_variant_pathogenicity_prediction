@@ -1,0 +1,5 @@
+dataset,n,window_reference_mismatch,unknown_codon_position,not_in_exon_model,allele_orientation_inconsistent,min_exon_boundary_distance
+Test,6095,0,0,0,0,4.0
+ClinVarHQ,703,0,0,0,0,4.0
+ProteinGym,1472,722,0,0,722,4.0
+UniProt,1333,0,0,0,0,4.0

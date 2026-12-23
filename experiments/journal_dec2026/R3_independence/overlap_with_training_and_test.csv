@@ -1,0 +1,5 @@
+cohort,n,in_training_variants,in_training_positions,in_training_genes,in_test_variants
+Test,6095,0,0,0,6095
+ClinVarHQ,703,0,0,0,662
+ProteinGym,1472,0,0,0,689
+UniProt,1333,0,0,0,450

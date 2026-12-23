@@ -1,0 +1,9 @@
+tier,lr_target,threshold,direction,lr_point,lr_bound,n_opposite_class_beyond,censored,granted
+PP3_Supporting,2.406,0.689699,>=,3.948883,2.575131,364,False,True
+PP3_Moderate,5.79,0.890713,>=,7.226076,5.930372,164,False,True
+PP3_Strong,33.53,0.98124,>=,49.954178,33.60352,39,False,True
+PP3_VeryStrong,1124.0,0.995645,>=,4241388.260398,4241388.260398,0,True,True
+BP4_Supporting,0.4156,0.167845,<=,0.24602,0.398206,80,False,True
+BP4_Moderate,0.1727,0.096443,<=,0.10894,0.164457,46,False,True
+BP4_Strong,0.0298,0.0188,<=,0.011782,0.024806,11,False,True
+BP4_VeryStrong,0.0009,0.002385,<=,4e-06,4e-06,0,True,True

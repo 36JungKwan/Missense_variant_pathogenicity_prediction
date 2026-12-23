@@ -1,0 +1,5 @@
+dataset,n,ok,reference_aa_mismatch,HTTPError,position_outside_model,n_accessions
+Test,6095,5888,165,38,4.0,934
+ClinVarHQ,703,654,48,1,0.0,238
+ProteinGym,1472,1421,45,6,0.0,174
+UniProt,1333,1296,34,2,1.0,466

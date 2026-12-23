@@ -1,0 +1,193 @@
+dataset,stratum_type,stratum,n,n_positive,n_negative,model,n_scored,MCC,AUROC
+Test,plddt_bin,50-70,464,62,402,TriMVPP,464,0.731919,0.968063
+Test,plddt_bin,50-70,464,62,402,Drop_AF,464,0.721366,0.959597
+Test,plddt_bin,50-70,464,62,402,REVEL,464,0.737804,0.935745
+Test,plddt_bin,50-70,464,62,402,AlphaMissense,464,0.726583,0.971814
+Test,plddt_bin,70-90,1217,390,827,TriMVPP,1217,0.791429,0.961638
+Test,plddt_bin,70-90,1217,390,827,Drop_AF,1217,0.699788,0.936893
+Test,plddt_bin,70-90,1217,390,827,REVEL,1217,0.742417,0.960354
+Test,plddt_bin,70-90,1217,390,827,AlphaMissense,1217,0.776354,0.958329
+Test,plddt_bin,<50,2004,56,1948,TriMVPP,2004,0.513892,0.912328
+Test,plddt_bin,<50,2004,56,1948,Drop_AF,2004,0.410453,0.869408
+Test,plddt_bin,<50,2004,56,1948,REVEL,2004,0.432125,0.874725
+Test,plddt_bin,<50,2004,56,1948,AlphaMissense,2004,0.360689,0.902194
+Test,plddt_bin,>90,2203,1061,1142,TriMVPP,2203,0.832875,0.969344
+Test,plddt_bin,>90,2203,1061,1142,Drop_AF,2203,0.706289,0.931683
+Test,plddt_bin,>90,2203,1061,1142,REVEL,2203,0.812284,0.961369
+Test,plddt_bin,>90,2203,1061,1142,AlphaMissense,2203,0.762093,0.957337
+Test,burial,buried,1432,881,551,TriMVPP,1432,0.810073,0.961043
+Test,burial,buried,1432,881,551,Drop_AF,1432,0.65674,0.910447
+Test,burial,buried,1432,881,551,REVEL,1432,0.792309,0.950558
+Test,burial,buried,1432,881,551,AlphaMissense,1432,0.710183,0.939907
+Test,burial,exposed,4456,688,3768,TriMVPP,4456,0.79153,0.968462
+Test,burial,exposed,4456,688,3768,Drop_AF,4456,0.712683,0.947819
+Test,burial,exposed,4456,688,3768,REVEL,4456,0.746727,0.959081
+Test,burial,exposed,4456,688,3768,AlphaMissense,4456,0.755108,0.963763
+Test,domain,in domain,2893,1235,1658,TriMVPP,2893,0.838902,0.972107
+Test,domain,in domain,2893,1235,1658,Drop_AF,2893,0.732807,0.942888
+Test,domain,in domain,2893,1235,1658,REVEL,2893,0.811444,0.965797
+Test,domain,in domain,2893,1235,1658,AlphaMissense,2893,0.781861,0.963173
+Test,domain,outside domain,2995,334,2661,TriMVPP,2995,0.757374,0.965021
+Test,domain,outside domain,2995,334,2661,Drop_AF,2995,0.679628,0.947735
+Test,domain,outside domain,2995,334,2661,REVEL,2995,0.7167,0.951794
+Test,domain,outside domain,2995,334,2661,AlphaMissense,2995,0.704251,0.957993
+Test,secondary_structure,C,2760,423,2337,TriMVPP,2760,0.826663,0.97455
+Test,secondary_structure,C,2760,423,2337,Drop_AF,2760,0.747044,0.959105
+Test,secondary_structure,C,2760,423,2337,REVEL,2760,0.810859,0.969424
+Test,secondary_structure,C,2760,423,2337,AlphaMissense,2760,0.772298,0.969566
+Test,secondary_structure,E,670,282,388,TriMVPP,670,0.810218,0.95816
+Test,secondary_structure,E,670,282,388,Drop_AF,670,0.719624,0.931345
+Test,secondary_structure,E,670,282,388,REVEL,670,0.768789,0.952278
+Test,secondary_structure,E,670,282,388,AlphaMissense,670,0.72623,0.947823
+Test,secondary_structure,H,2026,712,1314,TriMVPP,2026,0.838939,0.974454
+Test,secondary_structure,H,2026,712,1314,Drop_AF,2026,0.741081,0.947154
+Test,secondary_structure,H,2026,712,1314,REVEL,2026,0.81148,0.965458
+Test,secondary_structure,H,2026,712,1314,AlphaMissense,2026,0.795436,0.966128
+Test,secondary_structure,T,432,152,280,TriMVPP,432,0.805767,0.966894
+Test,secondary_structure,T,432,152,280,Drop_AF,432,0.706989,0.947251
+Test,secondary_structure,T,432,152,280,REVEL,432,0.761834,0.964967
+Test,secondary_structure,T,432,152,280,AlphaMissense,432,0.784435,0.968069
+ClinVarHQ,plddt_bin,50-70,49,17,32,TriMVPP,49,0.91129,0.996324
+ClinVarHQ,plddt_bin,50-70,49,17,32,Drop_AF,49,0.819853,0.985294
+ClinVarHQ,plddt_bin,50-70,49,17,32,REVEL,49,0.91129,1.0
+ClinVarHQ,plddt_bin,50-70,49,17,32,AlphaMissense,49,0.824463,0.994485
+ClinVarHQ,plddt_bin,70-90,146,76,70,TriMVPP,146,0.836129,0.990038
+ClinVarHQ,plddt_bin,70-90,146,76,70,Drop_AF,146,0.718743,0.948684
+ClinVarHQ,plddt_bin,70-90,146,76,70,REVEL,146,0.766933,0.970301
+ClinVarHQ,plddt_bin,70-90,146,76,70,AlphaMissense,146,0.824049,0.965508
+ClinVarHQ,plddt_bin,<50,149,11,138,TriMVPP,149,0.725522,0.960474
+ClinVarHQ,plddt_bin,<50,149,11,138,Drop_AF,149,0.422511,0.913043
+ClinVarHQ,plddt_bin,<50,149,11,138,REVEL,149,0.640322,0.953887
+ClinVarHQ,plddt_bin,<50,149,11,138,AlphaMissense,149,0.682576,0.951252
+ClinVarHQ,plddt_bin,>90,310,207,103,TriMVPP,310,0.879589,0.985929
+ClinVarHQ,plddt_bin,>90,310,207,103,Drop_AF,310,0.63208,0.897097
+ClinVarHQ,plddt_bin,>90,310,207,103,REVEL,310,0.763533,0.958163
+ClinVarHQ,plddt_bin,>90,310,207,103,AlphaMissense,310,0.702327,0.926481
+ClinVarHQ,burial,buried,244,191,53,TriMVPP,244,0.780964,0.982317
+ClinVarHQ,burial,buried,244,191,53,Drop_AF,244,0.506797,0.853107
+ClinVarHQ,burial,buried,244,191,53,REVEL,244,0.706375,0.950756
+ClinVarHQ,burial,buried,244,191,53,AlphaMissense,244,0.581883,0.885558
+ClinVarHQ,burial,exposed,410,120,290,TriMVPP,410,0.905305,0.98842
+ClinVarHQ,burial,exposed,410,120,290,Drop_AF,410,0.749389,0.95773
+ClinVarHQ,burial,exposed,410,120,290,REVEL,410,0.789016,0.972701
+ClinVarHQ,burial,exposed,410,120,290,AlphaMissense,410,0.832257,0.974914
+ClinVarHQ,domain,in domain,396,243,153,TriMVPP,396,0.889257,0.991554
+ClinVarHQ,domain,in domain,396,243,153,Drop_AF,396,0.702778,0.936685
+ClinVarHQ,domain,in domain,396,243,153,REVEL,396,0.785567,0.971973
+ClinVarHQ,domain,in domain,396,243,153,AlphaMissense,396,0.753144,0.946368
+ClinVarHQ,domain,outside domain,258,68,190,TriMVPP,258,0.847325,0.983824
+ClinVarHQ,domain,outside domain,258,68,190,Drop_AF,258,0.706615,0.945433
+ClinVarHQ,domain,outside domain,258,68,190,REVEL,258,0.811226,0.973955
+ClinVarHQ,domain,outside domain,258,68,190,AlphaMissense,258,0.81604,0.967841
+ClinVarHQ,secondary_structure,C,231,70,161,TriMVPP,231,0.907558,0.99228
+ClinVarHQ,secondary_structure,C,231,70,161,Drop_AF,231,0.78025,0.966726
+ClinVarHQ,secondary_structure,C,231,70,161,REVEL,231,0.828244,0.987445
+ClinVarHQ,secondary_structure,C,231,70,161,AlphaMissense,231,0.886314,0.979326
+ClinVarHQ,secondary_structure,E,98,63,35,TriMVPP,98,0.805464,0.976417
+ClinVarHQ,secondary_structure,E,98,63,35,Drop_AF,98,0.644444,0.88254
+ClinVarHQ,secondary_structure,E,98,63,35,REVEL,98,0.821011,0.972562
+ClinVarHQ,secondary_structure,E,98,63,35,AlphaMissense,98,0.674342,0.911111
+ClinVarHQ,secondary_structure,H,262,141,121,TriMVPP,262,0.897017,0.989098
+ClinVarHQ,secondary_structure,H,262,141,121,Drop_AF,262,0.663255,0.921224
+ClinVarHQ,secondary_structure,H,262,141,121,REVEL,262,0.739116,0.95393
+ClinVarHQ,secondary_structure,H,262,141,121,AlphaMissense,262,0.731587,0.944552
+ClinVarHQ,secondary_structure,T,63,37,26,TriMVPP,63,0.851687,0.995842
+ClinVarHQ,secondary_structure,T,63,37,26,Drop_AF,63,0.84298,0.985447
+ClinVarHQ,secondary_structure,T,63,37,26,REVEL,63,1.0,1.0
+ClinVarHQ,secondary_structure,T,63,37,26,AlphaMissense,63,0.879189,0.993763
+ProteinGym,plddt_bin,50-70,72,17,55,TriMVPP,72,0.508747,0.931551
+ProteinGym,plddt_bin,50-70,72,17,55,Drop_AF,72,0.804115,0.941176
+ProteinGym,plddt_bin,50-70,72,17,55,REVEL,72,0.887425,0.952406
+ProteinGym,plddt_bin,50-70,72,17,55,AlphaMissense,72,0.761655,0.963636
+ProteinGym,plddt_bin,70-90,332,171,161,TriMVPP,332,0.518957,0.891686
+ProteinGym,plddt_bin,70-90,332,171,161,Drop_AF,332,0.698944,0.923613
+ProteinGym,plddt_bin,70-90,332,171,161,REVEL,332,0.686399,0.93362
+ProteinGym,plddt_bin,70-90,332,171,161,AlphaMissense,332,0.724456,0.938469
+ProteinGym,plddt_bin,<50,369,19,350,TriMVPP,369,0.278881,0.783609
+ProteinGym,plddt_bin,<50,369,19,350,Drop_AF,369,0.386716,0.918195
+ProteinGym,plddt_bin,<50,369,19,350,REVEL,369,0.44265,0.919474
+ProteinGym,plddt_bin,<50,369,19,350,AlphaMissense,369,0.447169,0.939098
+ProteinGym,plddt_bin,>90,648,429,219,TriMVPP,648,0.624179,0.89602
+ProteinGym,plddt_bin,>90,648,429,219,Drop_AF,648,0.562519,0.872998
+ProteinGym,plddt_bin,>90,648,429,219,REVEL,648,0.664492,0.915435
+ProteinGym,plddt_bin,>90,648,429,219,AlphaMissense,648,0.652332,0.903311
+ProteinGym,burial,buried,470,362,108,TriMVPP,470,0.430398,0.840879
+ProteinGym,burial,buried,470,362,108,Drop_AF,470,0.449587,0.8363
+ProteinGym,burial,buried,470,362,108,REVEL,470,0.603556,0.892802
+ProteinGym,burial,buried,470,362,108,AlphaMissense,470,0.547685,0.874552
+ProteinGym,burial,exposed,951,274,677,TriMVPP,951,0.654028,0.934851
+ProteinGym,burial,exposed,951,274,677,Drop_AF,951,0.726019,0.939832
+ProteinGym,burial,exposed,951,274,677,REVEL,951,0.723446,0.944716
+ProteinGym,burial,exposed,951,274,677,AlphaMissense,951,0.748219,0.949875
+ProteinGym,domain,in domain,828,514,314,TriMVPP,828,0.635904,0.911045
+ProteinGym,domain,in domain,828,514,314,Drop_AF,828,0.654024,0.91809
+ProteinGym,domain,in domain,828,514,314,REVEL,828,0.709323,0.944079
+ProteinGym,domain,in domain,828,514,314,AlphaMissense,828,0.711518,0.932817
+ProteinGym,domain,outside domain,593,122,471,TriMVPP,593,0.575726,0.918503
+ProteinGym,domain,outside domain,593,122,471,Drop_AF,593,0.661535,0.92931
+ProteinGym,domain,outside domain,593,122,471,REVEL,593,0.674955,0.919451
+ProteinGym,domain,outside domain,593,122,471,AlphaMissense,593,0.660357,0.926638
+ProteinGym,secondary_structure,C,564,168,396,TriMVPP,564,0.734472,0.952531
+ProteinGym,secondary_structure,C,564,168,396,Drop_AF,564,0.750561,0.95907
+ProteinGym,secondary_structure,C,564,168,396,REVEL,564,0.782477,0.962429
+ProteinGym,secondary_structure,C,564,168,396,AlphaMissense,564,0.76898,0.965338
+ProteinGym,secondary_structure,E,182,107,75,TriMVPP,182,0.551731,0.883988
+ProteinGym,secondary_structure,E,182,107,75,Drop_AF,182,0.566225,0.868162
+ProteinGym,secondary_structure,E,182,107,75,REVEL,182,0.715203,0.911963
+ProteinGym,secondary_structure,E,182,107,75,AlphaMissense,182,0.645409,0.891028
+ProteinGym,secondary_structure,H,551,296,255,TriMVPP,551,0.635798,0.913659
+ProteinGym,secondary_structure,H,551,296,255,Drop_AF,551,0.682543,0.915713
+ProteinGym,secondary_structure,H,551,296,255,REVEL,551,0.704208,0.938149
+ProteinGym,secondary_structure,H,551,296,255,AlphaMissense,551,0.714341,0.932856
+ProteinGym,secondary_structure,T,124,65,59,TriMVPP,124,0.474671,0.888657
+ProteinGym,secondary_structure,T,124,65,59,Drop_AF,124,0.694362,0.938462
+ProteinGym,secondary_structure,T,124,65,59,REVEL,124,0.701542,0.938462
+ProteinGym,secondary_structure,T,124,65,59,AlphaMissense,124,0.778357,0.943677
+UniProt,plddt_bin,50-70,88,28,60,TriMVPP,88,0.43525,0.755952
+UniProt,plddt_bin,50-70,88,28,60,Drop_AF,88,0.621339,0.859524
+UniProt,plddt_bin,50-70,88,28,60,REVEL,88,0.815189,0.964881
+UniProt,plddt_bin,50-70,88,28,60,AlphaMissense,88,0.533798,0.877381
+UniProt,plddt_bin,70-90,272,135,137,TriMVPP,272,0.427427,0.76226
+UniProt,plddt_bin,70-90,272,135,137,Drop_AF,272,0.449647,0.813625
+UniProt,plddt_bin,70-90,272,135,137,REVEL,272,0.676453,0.928819
+UniProt,plddt_bin,70-90,272,135,137,AlphaMissense,272,0.540562,0.845147
+UniProt,plddt_bin,<50,235,37,198,TriMVPP,235,0.386086,0.572618
+UniProt,plddt_bin,<50,235,37,198,Drop_AF,235,0.339879,0.675812
+UniProt,plddt_bin,<50,235,37,198,REVEL,235,0.542912,0.932364
+UniProt,plddt_bin,<50,235,37,198,AlphaMissense,235,0.269479,0.71335
+UniProt,plddt_bin,>90,701,441,260,TriMVPP,701,0.498547,0.796328
+UniProt,plddt_bin,>90,701,441,260,Drop_AF,701,0.468106,0.808774
+UniProt,plddt_bin,>90,701,441,260,REVEL,701,0.663329,0.903362
+UniProt,plddt_bin,>90,701,441,260,AlphaMissense,701,0.491298,0.823182
+UniProt,burial,buried,528,376,152,TriMVPP,528,0.36376,0.742284
+UniProt,burial,buried,528,376,152,Drop_AF,528,0.373027,0.763683
+UniProt,burial,buried,528,376,152,REVEL,528,0.603642,0.887747
+UniProt,burial,buried,528,376,152,AlphaMissense,528,0.405972,0.770008
+UniProt,burial,exposed,768,265,503,TriMVPP,768,0.530092,0.780419
+UniProt,burial,exposed,768,265,503,Drop_AF,768,0.508184,0.826378
+UniProt,burial,exposed,768,265,503,REVEL,768,0.700838,0.938884
+UniProt,burial,exposed,768,265,503,AlphaMissense,768,0.529474,0.84454
+UniProt,domain,in domain,821,488,333,TriMVPP,821,0.482887,0.789574
+UniProt,domain,in domain,821,488,333,Drop_AF,821,0.465506,0.810983
+UniProt,domain,in domain,821,488,333,REVEL,821,0.661504,0.907673
+UniProt,domain,in domain,821,488,333,AlphaMissense,821,0.506588,0.83046
+UniProt,domain,outside domain,475,153,322,TriMVPP,475,0.566068,0.789754
+UniProt,domain,outside domain,475,153,322,Drop_AF,475,0.588843,0.84809
+UniProt,domain,outside domain,475,153,322,REVEL,475,0.738934,0.958897
+UniProt,domain,outside domain,475,153,322,AlphaMissense,475,0.555974,0.85288
+UniProt,secondary_structure,C,459,179,280,TriMVPP,459,0.58721,0.813248
+UniProt,secondary_structure,C,459,179,280,Drop_AF,459,0.591652,0.847526
+UniProt,secondary_structure,C,459,179,280,REVEL,459,0.741759,0.949601
+UniProt,secondary_structure,C,459,179,280,AlphaMissense,459,0.590988,0.866969
+UniProt,secondary_structure,E,237,156,81,TriMVPP,237,0.549209,0.792972
+UniProt,secondary_structure,E,237,156,81,Drop_AF,237,0.479772,0.788462
+UniProt,secondary_structure,E,237,156,81,REVEL,237,0.574069,0.893439
+UniProt,secondary_structure,E,237,156,81,AlphaMissense,237,0.47761,0.79871
+UniProt,secondary_structure,H,482,246,236,TriMVPP,482,0.496128,0.800055
+UniProt,secondary_structure,H,482,246,236,Drop_AF,482,0.493973,0.833953
+UniProt,secondary_structure,H,482,246,236,REVEL,482,0.71001,0.920077
+UniProt,secondary_structure,H,482,246,236,AlphaMissense,482,0.514406,0.84198
+UniProt,secondary_structure,T,118,60,58,TriMVPP,118,0.44253,0.792529
+UniProt,secondary_structure,T,118,60,58,Drop_AF,118,0.491954,0.850575
+UniProt,secondary_structure,T,118,60,58,REVEL,118,0.746874,0.943103
+UniProt,secondary_structure,T,118,60,58,AlphaMissense,118,0.572603,0.866092

@@ -22,3 +22,6 @@
 /experiments/optimization_fixed_config_*/**/*.json
 /experiments/optimization_fixed_config_*/*.pdf
 /experiments/optimization_fixed_config_*/**/*.pdf
+
+# AlphaFold per-residue download cache of controller 30 (regenerable, ~17 MB).
+/experiments/journal_dec2026/T7_structure/residues/
