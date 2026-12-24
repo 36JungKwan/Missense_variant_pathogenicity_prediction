@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "model_name": "esm1b_650m_prot_501",
+  "sequence_length": 501,
+  "split": "dms",
+  "token_cache_manifest_sha256": "f13611554bae9ff9c71202c52f0994e657d94cb1034bf02e77bcbc77ee992d18",
+  "pooling": "hidden_state_at_variant_token_index",
+  "llr": "zero_placeholder_not_used_by_selected_geometry_features",
+  "n_samples": 6166,
+  "hidden_size": 1280
+}

@@ -16,6 +16,7 @@ from torch.utils.data import DataLoader
 
 from core.module02_fm_embedding_extraction.extractor import BioSequenceDataset
 from core.module02_fm_embedding_extraction.models import BioModelManager
+from core.module05v2_fusion_classifier.resume_utils import replace_file_with_retry
 
 
 TOKEN_CACHE_SCHEMA_VERSION = 1
@@ -26,7 +27,7 @@ def _atomic_json(payload, path):
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + ".tmp")
     temporary.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
-    os.replace(temporary, path)
+    replace_file_with_retry(temporary, path)
 
 
 def _atomic_torch_save(payload, path):
@@ -38,7 +39,7 @@ def _atomic_torch_save(payload, path):
     os.close(fd)
     try:
         torch.save(payload, temporary_name)
-        os.replace(temporary_name, path)
+        replace_file_with_retry(temporary_name, path)
     except Exception as save_error:
         if os.path.exists(temporary_name):
             try:

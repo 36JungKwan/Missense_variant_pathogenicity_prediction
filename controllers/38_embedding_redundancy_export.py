@@ -102,11 +102,14 @@ def _load_centre_file(path: Path):
     """
     import torch
 
-    data = torch.load(path, weights_only=False)
+    data = torch.load(path, map_location="cpu", weights_only=False)
     metadata = np.asarray(data["metadata"])
-    reference = data["E_ref"].detach().cpu().numpy().astype(np.float32)
-    alternate = data["E_alt"].detach().cpu().numpy().astype(np.float32)
-    return metadata, reference, alternate, alternate - reference
+    ref_tensor = data["E_ref"]
+    alt_tensor = data["E_alt"]
+    reference = ref_tensor.detach().numpy().astype(np.float32)
+    alternate = alt_tensor.detach().numpy().astype(np.float32)
+    delta = (alt_tensor - ref_tensor).detach().numpy().astype(np.float32)
+    return metadata, reference, alternate, delta
 
 
 def load_centers(root: Path, split: str) -> tuple[np.ndarray, dict[str, dict[str, np.ndarray]]]:
@@ -143,9 +146,7 @@ def load_centers(root: Path, split: str) -> tuple[np.ndarray, dict[str, dict[str
 
 def targets(split: str, ids: np.ndarray, bio_columns) -> pd.DataFrame:
     """The tabular features of the same variants, in the same order."""
-    path = DATA_DIR / SPLIT_FILES[split]
-    if not path.is_file():
-        raise FileNotFoundError(f"{path} not found.")
+    path = target_path(split)
     frame = pd.read_parquet(path, columns=["Variant_ID", *bio_columns])
     frame["Variant_ID"] = frame["Variant_ID"].astype(str)
     frame = frame.drop_duplicates("Variant_ID").set_index("Variant_ID")
@@ -161,6 +162,12 @@ def targets(split: str, ids: np.ndarray, bio_columns) -> pd.DataFrame:
     return aligned.apply(pd.to_numeric, errors="coerce")
 
 
+def target_path(split: str) -> Path:
+    base = DATA_DIR / SPLIT_FILES[split]
+    annotated = base.with_name(f"{base.stem}_spliceai.parquet")
+    return annotated if annotated.is_file() else base
+
+
 def features(blocks: dict, branches: tuple[str, ...]) -> np.ndarray:
     return np.concatenate([blocks[branch][part] for branch in branches
                            for part in ("ref", "alt", "delta")], axis=1)
@@ -169,43 +176,61 @@ def features(blocks: dict, branches: tuple[str, ...]) -> np.ndarray:
 def ridge_scores(fit_x, fit_y, eval_x, eval_y, names) -> list[dict]:
     """Ridge per target; alpha chosen by 3-fold CV on the fitting split only."""
     from sklearn.linear_model import Ridge
+    from sklearn.metrics import r2_score
     from sklearn.model_selection import KFold
     from sklearn.preprocessing import StandardScaler
 
-    scaler = StandardScaler().fit(fit_x)
-    fit_scaled = scaler.transform(fit_x)
-    eval_scaled = scaler.transform(eval_x)
+    # Ref, alt and delta are nearly collinear. Use float64 in the Ridge solves.
+    fit_scaled = fit_x.astype(np.float64)
+    eval_scaled = eval_x.astype(np.float64)
+    scaler = StandardScaler(copy=False)
+    fit_scaled = scaler.fit_transform(fit_scaled)
+    eval_scaled = scaler.transform(eval_scaled)
     folds = KFold(n_splits=3, shuffle=True, random_state=RANDOM_STATE)
 
-    rows = []
+    fit_valid = np.isfinite(fit_y)
+    eval_valid = np.isfinite(eval_y)
+    rows = {}
+    groups = {}
     for index, name in enumerate(names):
-        train_target = fit_y[:, index]
-        eval_target = eval_y[:, index]
-        usable = np.isfinite(train_target)
-        scored = np.isfinite(eval_target)
-        if usable.sum() < 100 or scored.sum() < 100 or np.std(eval_target[scored]) == 0:
-            rows.append(dict(target=name, alpha=np.nan, r2_validation=np.nan,
-                             n_fit=int(usable.sum()), n_eval=int(scored.sum()),
-                             status="too few finite values or constant"))
+        usable = fit_valid[:, index]
+        scored = eval_valid[:, index]
+        rows[index] = dict(target=name, alpha=np.nan, r2_validation=np.nan,
+                           n_fit=int(usable.sum()), n_eval=int(scored.sum()),
+                           status="too few finite values or constant")
+        if usable.sum() < 100 or scored.sum() < 100 or np.std(eval_y[scored, index]) == 0:
             continue
-        best = (None, -np.inf)
-        for alpha in ALPHAS:
-            fold_scores = []
-            for inner_fit, inner_eval in folds.split(fit_scaled[usable]):
-                model = Ridge(alpha=alpha)
-                model.fit(fit_scaled[usable][inner_fit], train_target[usable][inner_fit])
-                fold_scores.append(model.score(fit_scaled[usable][inner_eval],
-                                               train_target[usable][inner_eval]))
-            mean_score = float(np.mean(fold_scores))
-            if mean_score > best[1]:
-                best = (alpha, mean_score)
-        model = Ridge(alpha=best[0]).fit(fit_scaled[usable], train_target[usable])
-        rows.append(dict(target=name, alpha=best[0], cv_r2_fit_split=best[1],
-                         r2_validation=float(model.score(eval_scaled[scored],
-                                                         eval_target[scored])),
-                         n_fit=int(usable.sum()), n_eval=int(scored.sum()), status="ok"))
-        print(f"    {name:32s} alpha {best[0]:>8g}  R2(val) {rows[-1]['r2_validation']:+.3f}")
-    return rows
+        groups.setdefault(usable.tobytes(), []).append(index)
+
+    # Ridge fits independent responses against the same design matrix.
+    for indices in groups.values():
+        usable = fit_valid[:, indices[0]]
+        train_x = fit_scaled[usable]
+        train_y = fit_y[np.ix_(usable, indices)]
+        cv = np.zeros((len(ALPHAS), len(indices)))
+        for inner_fit, inner_eval in folds.split(train_x):
+            fold_x = train_x[inner_fit]
+            holdout_x = train_x[inner_eval]
+            for alpha_index, alpha in enumerate(ALPHAS):
+                model = Ridge(alpha=alpha).fit(fold_x, train_y[inner_fit])
+                cv[alpha_index] += r2_score(train_y[inner_eval], model.predict(holdout_x),
+                                           multioutput="raw_values")
+        cv /= folds.get_n_splits()
+        best = cv.argmax(axis=0)
+        for alpha_index, alpha in enumerate(ALPHAS):
+            selected = np.flatnonzero(best == alpha_index)
+            if not selected.size:
+                continue
+            model = Ridge(alpha=alpha).fit(train_x, train_y[:, selected])
+            predictions = model.predict(eval_scaled).reshape(len(eval_scaled), selected.size)
+            for column, group_index in enumerate(selected):
+                index = indices[group_index]
+                scored = eval_valid[:, index]
+                score = r2_score(eval_y[scored, index], predictions[scored, column])
+                rows[index].update(alpha=alpha, cv_r2_fit_split=cv[alpha_index, group_index],
+                                   r2_validation=score, status="ok")
+                print(f"    {names[index]:32s} alpha {alpha:>8g}  R2(val) {score:+.3f}")
+    return [rows[index] for index in range(len(names))]
 
 
 def linear_cka(x: np.ndarray, y: np.ndarray) -> float:
@@ -224,6 +249,7 @@ def main() -> None:
                         help="check that every input is present, then stop")
     arguments = parser.parse_args()
 
+    from pyarrow.parquet import read_schema
     from core.module05v2_fusion_classifier.dataset import BIO_CORE_COLUMNS, SPLICEAI_COLUMNS
     bio_columns = (*BIO_CORE_COLUMNS, *SPLICEAI_COLUMNS)
 
@@ -231,8 +257,14 @@ def main() -> None:
     print(f"[=] Output       {OUTPUT_DIR}")
     centers = find_centers()
     for split in (FIT_SPLIT, EVAL_SPLIT):
-        path = DATA_DIR / SPLIT_FILES[split]
-        print(f"    {split}: {path} {'ok' if path.is_file() else 'MISSING'}")
+        path = target_path(split)
+        if not path.is_file():
+            raise FileNotFoundError(f"{path} not found.")
+        columns = set(read_schema(path).names)
+        missing = [name for name in ("Variant_ID", *bio_columns) if name not in columns]
+        if missing:
+            raise KeyError(f"{path} is missing required columns: {missing}")
+        print(f"    {split}: {path} ok")
         for name in MODELS.values():
             embedding = centers / split / f"{name}.pt"
             print(f"        {name}.pt {embedding.stat().st_size / 1e6:,.0f} MB")

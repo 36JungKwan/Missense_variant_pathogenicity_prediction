@@ -1,0 +1,16 @@
+{
+  "centers": "F:\\variant_data\\fm_embeddings\\sequence_ablation",
+  "fit_split": "train3",
+  "eval_split": "val",
+  "n_fit": 23208,
+  "n_eval": 13701,
+  "alphas": [
+    1.0,
+    10.0,
+    100.0,
+    1000.0,
+    10000.0
+  ],
+  "cka_sample": 10000,
+  "random_state": 20261223
+}
