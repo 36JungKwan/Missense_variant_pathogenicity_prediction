@@ -994,6 +994,61 @@ chọn checkpoint" – đây là một đoạn ngắn nhưng có giá trị vớ
 
 ---
 
+### 4.11 T6 · Embedding đã mã hoá sẵn những gì (chạy 24/12 trên máy huấn luyện)
+
+`controllers/38_embedding_redundancy_export.py` → `experiments/t6_embedding_redundancy/`
+
+**Đã làm gì.** Ridge từ center embedding ra từng feature bảng, fit trên `train3` (23.208 biến thể),
+chấm R² trên `val` (13.701), cho ba nhánh: chỉ DNA, chỉ Protein, và cả hai. Đặc trưng mỗi nhánh là
+`[ref, alt, alt−ref]`. Alpha chọn bằng CV 3-fold **chỉ trên train3**. Kèm CKA tuyến tính giữa hai
+nhánh trên 10.000 biến thể Validation.
+
+**Kết quả 1 – giả thuyết "trùng lặp" bị bác bỏ.** CKA giữa nhánh DNA và nhánh protein chỉ
+**0,093 (ref) / 0,086 (alt) / 0,112 (delta)**. Hai nhánh gần như **trực giao**, không phải chồng
+lấp. Nghĩa là lý do nhánh DNA không đóng góp **không** phải vì nó lặp lại thông tin của nhánh
+protein – đây là giả thuyết mà kế hoạch đặt ra cho T6, và dữ liệu nói ngược lại.
+
+**Kết quả 2 – nhánh DNA không mã hoá được tín hiệu nào có ích.** R² trên Validation:
+
+| Mục tiêu | DNA | Protein | DNA+Protein |
+|---|---|---|---|
+| phyloP100way_vertebrate | −0,148 | **0,400** | 0,420 |
+| phyloP470way_mammalian | −0,133 | 0,234 | 0,279 |
+| phastCons100way_vertebrate | −0,079 | 0,259 | 0,262 |
+| GERP++_NR | 0,168 | 0,124 | 0,200 |
+| GERP++_RS | −0,147 | 0,091 | 0,111 |
+| SpliceAI_pred_DS_max | −0,058 | −0,054 | −0,112 |
+| AF / gnomADe_AF | −0,034 | −0,012 | −0,047 |
+| log10_gnomADe_AF | −0,062 | 0,054 | 0,030 |
+
+Ba điều đọc được: (a) nhánh **protein** giải mã được một phần tín hiệu bảo tồn (phyloP100way
+R² = 0,40), nhánh **DNA** thì **không** (R² âm ở hầu hết mục tiêu, tức là tệ hơn cả dự đoán bằng
+giá trị trung bình); (b) thêm DNA vào protein chỉ tăng rất ít (0,400 → 0,420); (c) **SpliceAI
+không giải mã được từ cả hai nhánh** – chúng là thông tin thật sự độc lập, nhất quán với B7 (bộ
+dữ liệu đã loại biến thể vùng splice nên các feature này gần như không được dùng tới).
+
+**Kết quả 3 – một luận điểm có lợi ngoài dự kiến.** AF **không** giải mã được từ embedding nào
+(R² ≤ 0,054). Đây là bằng chứng trực tiếp rằng `Drop_AF` và AF-dropout **thật sự** loại bỏ thông
+tin tần suất, chứ không phải model đi vòng và lấy lại AF từ embedding. Nên đưa câu này vào phần bảo
+vệ lựa chọn model ở §4.9.
+
+**Đạt hay không.** **Đạt, nhưng đổi kết luận so với giả thuyết của kế hoạch.** Khung bài theo D1
+(“protein-dominant, có kiểm chứng nhánh DNA không đóng góp”) nay có **cơ chế**, và cơ chế đó là:
+nhánh DNA chiếm một không gian gần trực giao với nhánh protein nhưng **không mang tín hiệu tuyến
+tính nào liên quan tới bảo tồn hay splicing** – nó thêm chiều chứ không thêm thông tin.
+
+**Hạn chế cần xử lý trước khi đưa vào bài.** Cả **66/66** lần fit đều chọn `alpha = 10.000`, tức
+là **chạm trần lưới alpha**. Với 3.840–7.680 chiều và ref/alt/delta gần cộng tuyến, R² âm của nhánh
+DNA có thể một phần do chưa đủ chính quy hoá. **Cần chạy lại với lưới mở rộng** (1e3 → 1e7) trước
+khi tuyên bố "nhánh DNA không mã hoá gì"; nếu R² vẫn âm thì kết luận mới vững.
+
+**Ghi nhận thay đổi mã nguồn.** Bản chạy có 3 sửa đổi của anh Dũng, cả ba đều đúng và nên giữ:
+`map_location="cpu"` khi `torch.load`; ưu tiên file `*_spliceai.parquet` khi lấy mục tiêu (nếu
+không thì 9 feature SpliceAI sẽ thiếu); và vector hoá Ridge đa mục tiêu theo nhóm mẫu hợp lệ
+(tương đương về mặt thống kê với vòng lặp từng mục tiêu, chỉ nhanh hơn), tính bằng float64.
+
+---
+
 ## 4b. Quyết định của nhóm (23/12/2026)
 
 | # | Quyết định | Nội dung | Hệ quả |
@@ -1010,18 +1065,51 @@ chọn checkpoint" – đây là một đoạn ngắn nhưng có giá trị vớ
 
 | Task | Chặn bởi | Việc cần làm trên máy chủ | Ước lượng |
 |---|---|---|---|
-| T6 · Trùng lặp DNA embedding (C2) | Cần center embedding của train3 + val | **Script đã viết sẵn:** `controllers/38_embedding_redundancy_export.py` – Ridge có CV từ embedding (ref, alt, alt−ref) ra 22 feature bảng, R² trên Validation, cho 3 nhánh (DNA / Protein / cả hai); CKA tuyến tính DNA↔protein. Không cần GPU, không cần checkpoint | 1–2 giờ |
-| T8 · Attention vs láng giềng 3D (C1) | Cần `shared/attention_test_full.seed_*.parquet` (2–3 GB, clone này chỉ có file JSON mô tả) | **Script đã viết sẵn:** `controllers/37_attention_reduction_export.py` – rút gọn còn vài chục MB rồi copy về; tôi ghép với bảng per-residue của T7 (đã có), tính khoảng cách Cα, contact < 8 Å, permutation test **trong cùng một offset** | 15–30 phút trên máy chủ + 0,5 ngày ở đây |
+| ~~T6 · Trùng lặp DNA embedding (C2)~~ | **Đã chạy 24/12** (commit `f6b91ba`) | Kết quả đã về đầy đủ, xem §4.11. Việc còn lại: chạy lại với lưới alpha mở rộng (1e3→1e7) vì cả 66 lần fit đều chạm trần 10.000 | 30 phút |
+| T8 · Attention vs láng giềng 3D (C1) | **Script đã chạy xong 24/12**, nhưng 2 file `.parquet` kết quả **chưa về tới clone này** (bị `.gitignore` chặn, xem §5b) | Khi có `attention_per_variant.parquet` + `attention_mean_by_layer_head.parquet`: ghép với bảng per-residue của T7, tính khoảng cách Cα, contact < 8 Å, permutation test **trong cùng một offset** | 0,5 ngày sau khi có file |
 | T2 · Modality dropout nhánh DNA | Cần GPU | Bỏ cả luồng DNA hoặc protein với p = 0,2–0,3, thêm head chỉ dùng DNA với loss phụ 0,1–0,3 | 1–2 ngày GPU |
 | Sửa B1 (ProteinGym) | Cần VEP + token cache | Đảo bù allele cho gene strand −, dựng lại `alt_seq`, trích lại token DNA, chạy lại inference | 0,5 ngày |
 | Sửa B3 (kịch bản `af_masked`) | Cần checkpoint | Thêm kịch bản mask token AF lúc eval | 2 giờ |
 | Phân tích độ nhạy cho B2 | Cần `D:\variant_data\test_after_vep.parquet` (bản trước lọc, 11.864 dòng) | So sánh chính theo kiểu *pairwise-complete* trên toàn bộ 11.864 biến thể thay vì complete-case 6.095; kiểm tra thứ hạng có đổi không | 0,5 ngày |
-| **T13b · Chấm điểm DMS 5 gene (A1)** | Cần checkpoint 5 seed; dữ liệu đã xong (`F:\variant_data\dms_proteingym_full_seq_after_vep_final_spliceai.parquet`, 6.166 biến thể) | **Script đã viết sẵn:** `controllers/36_dms_multigene_inference.py` – chạy `--dry-run` trước, rồi chạy thật; copy về `dms_predictions.parquet` + `dms_assay_scores.parquet` | 2–3 giờ, **ưu tiên cao nhất trong nhóm này** |
+| **T13b · Chấm điểm DMS 5 gene (A1)** | **Đã chạy 24/12**: token cache ghi `n_samples = 6166`, `status = complete`. Nhưng `dms_predictions.parquet` **chưa về tới clone này** (xem §5b) | Khi có file: controller phân tích Spearman theo gene × assay kèm CI bootstrap | 0,5 ngày sau khi có file |
 
 **Lưu ý quan trọng cho T6 và T8:** hai task này chỉ cần **đọc** embedding/attention, không train lại,
 nên có thể làm song song với mọi việc khác. T8 giờ rẻ hơn hẳn vì bảng per-residue (pLDDT, RSA, cấu
 trúc bậc hai, domain) đã có sẵn từ T7 – chỉ cần thêm toạ độ Cα, mà script `tools/structure_context.py`
 có thể xuất thêm bằng một thay đổi nhỏ.
+
+---
+
+## 5b. Ba file kết quả chưa về tới clone phân tích (27/12)
+
+Commit `f6b91ba` ("run 36 37 38", 24/12) cho thấy **cả ba script đều chạy xong trên máy huấn
+luyện**. Nhưng chỉ các file `.json`, `.csv`, `.md` đi theo commit; **mọi file `.parquet` bị
+`.gitignore` chặn** (dòng 15: `*.parquet`) nên không bao giờ được đưa vào commit.
+
+| Script | File đã về | File **còn thiếu** |
+|---|---|---|
+| 36 (A1) | 6 file manifest của cache feature | `dms_predictions.parquet`, `dms_assay_scores.parquet` |
+| 37 (C1) | `reduction_manifest.json` | `attention_per_variant.parquet`, `attention_mean_by_layer_head.parquet` |
+| 38 (C2) | **đầy đủ** | – |
+
+Bằng chứng cả ba đã chạy xong: manifest của 37 chỉ được ghi **sau** hai file parquet, và nó liệt kê
+đủ 5 seed; manifest token cache của 36 ghi `n_samples = 6166`, `status = complete`, `elapsed 188 s`.
+
+**Cách chuyển 4 file này** (tổng vài chục MB, không thể qua `git add` thường):
+
+```bash
+# trên máy huấn luyện, trong repo
+git add -f experiments/dms_multigene/dms_predictions.parquet \
+           experiments/dms_multigene/dms_assay_scores.parquet \
+           experiments/t8_attention_export/attention_per_variant.parquet \
+           experiments/t8_attention_export/attention_mean_by_layer_head.parquet
+git commit -m "data: DMS predictions and reduced attention for T8/T13b"
+git push
+```
+
+Hoặc copy tay qua USB/ổ mạng – không bắt buộc phải qua git. Nếu chuyển qua git thì nên cân nhắc:
+bốn file này là **kết quả**, không phải dữ liệu thô, nên `-f` là hợp lý; còn 6 file manifest của
+`features/` thì là cache, có thể xoá khỏi repo.
 
 ---
 
