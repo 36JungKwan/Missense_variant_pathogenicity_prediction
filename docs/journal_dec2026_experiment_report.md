@@ -1,6 +1,6 @@
 # TriMVPP – Báo cáo thực nghiệm cho bản thảo journal (đợt tháng 12/2026)
 
-**Ngày:** 23/12/2026 (bản cập nhật; lần đầu 22/12/2026)
+**Ngày:** 27/12/2026 (bản cập nhật lần 3; lần đầu 22/12/2026, lần 2 ngày 23/12/2026)
 **Phạm vi:** đối chiếu nội dung mới trong repo `Missense_new` (từ 13/12) với kế hoạch
 `TriMVPP – Kế hoạch journal.docx`; kiểm tra lỗi P1/P2; thực hiện tiếp P3, P4 và các task
 bổ sung cần cho một bài Q1. Phần chọn journal / định dạng manuscript được bỏ qua theo yêu cầu.
@@ -32,7 +32,7 @@ này chỉ dùng:
 | P2 | T3 SOTA theo nhóm AF | **Chưa làm → đã làm trong phiên này** | – | controller 26 |
 | P2 | T9 Gene trội/lặn | **Chưa làm → đã làm trong phiên này** | – | controller 27 |
 | P2 | T10 ACMG | **Chưa làm → đã làm trong phiên này** | – | controller 29 |
-| P3 | T6 Trùng lặp DNA embedding | **Chưa làm – bị chặn** | – | Cần embedding trên máy chủ |
+| P3 | T6 Trùng lặp DNA embedding | **Đã chạy 24/12; script đã sửa 27/12, chờ chạy lại** | Anh Dũng chạy, controller 38 | Giả thuyết trùng lặp **bị bác bỏ** (CKA 0,09); hai hạn chế của bản 24/12 đã sửa, cần chạy lại ~30 phút (§4.11, §4.11b) |
 | P3 | T5 Nhóm variant DNA có ích | **Chưa làm → đã làm trong phiên này** | – | controller 28 |
 | P4 | T7 Cấu trúc AlphaFold | **Chưa làm → đã làm trong phiên này** | – | controller 30; 930 model AlphaFold, 96,6% biến thể Test dùng được |
 | P4 | T8 Attention vs láng giềng 3D | **Chưa làm – bị chặn** | – | Cần `shared/attention_test_full.seed_*.parquet` (chỉ có file JSON mô tả trong clone này) |
@@ -1008,39 +1008,123 @@ nhánh trên 10.000 biến thể Validation.
 lấp. Nghĩa là lý do nhánh DNA không đóng góp **không** phải vì nó lặp lại thông tin của nhánh
 protein – đây là giả thuyết mà kế hoạch đặt ra cho T6, và dữ liệu nói ngược lại.
 
-**Kết quả 2 – nhánh DNA không mã hoá được tín hiệu nào có ích.** R² trên Validation:
+**Kết quả 2 – nhánh DNA có mã hoá tín hiệu bảo tồn, nhưng tín hiệu đó không vượt được ranh
+giới nhiễm sắc thể.** Phải đọc **hai** cột R² cùng lúc: `cv` là R² chéo 3-fold **trong `train3`**
+(cùng nhiễm sắc thể với lúc huấn luyện), `val` là R² trên Validation (nhiễm sắc thể tách riêng).
+Bản báo cáo 24/12 chỉ ghi cột `val`, và vì thế đã kết luận quá mạnh.
 
-| Mục tiêu | DNA | Protein | DNA+Protein |
+| Mục tiêu | DNA cv → val | Protein cv → val | DNA+Protein cv → val |
 |---|---|---|---|
-| phyloP100way_vertebrate | −0,148 | **0,400** | 0,420 |
-| phyloP470way_mammalian | −0,133 | 0,234 | 0,279 |
-| phastCons100way_vertebrate | −0,079 | 0,259 | 0,262 |
-| GERP++_NR | 0,168 | 0,124 | 0,200 |
-| GERP++_RS | −0,147 | 0,091 | 0,111 |
-| SpliceAI_pred_DS_max | −0,058 | −0,054 | −0,112 |
-| AF / gnomADe_AF | −0,034 | −0,012 | −0,047 |
-| log10_gnomADe_AF | −0,062 | 0,054 | 0,030 |
+| phyloP100way_vertebrate | 0,153 → **−0,148** | 0,471 → **0,400** | 0,507 → 0,420 |
+| phyloP470way_mammalian | 0,171 → −0,133 | 0,331 → 0,234 | 0,421 → 0,279 |
+| phastCons100way_vertebrate | 0,062 → −0,079 | 0,299 → 0,259 | 0,287 → 0,262 |
+| GERP++_NR | **0,332 → 0,168** | 0,281 → 0,124 | 0,374 → 0,200 |
+| GERP++_RS | 0,062 → −0,147 | 0,209 → 0,091 | 0,214 → 0,111 |
+| SpliceAI_pred_DS_max | 0,007 → −0,058 | −0,007 → −0,054 | −0,005 → −0,112 |
+| AF | −0,045 → −0,034 | 0,001 → −0,012 | −0,046 → −0,047 |
+| log10_gnomADe_AF | 0,018 → −0,062 | 0,266 → 0,054 | 0,240 → 0,030 |
 
-Ba điều đọc được: (a) nhánh **protein** giải mã được một phần tín hiệu bảo tồn (phyloP100way
-R² = 0,40), nhánh **DNA** thì **không** (R² âm ở hầu hết mục tiêu, tức là tệ hơn cả dự đoán bằng
-giá trị trung bình); (b) thêm DNA vào protein chỉ tăng rất ít (0,400 → 0,420); (c) **SpliceAI
-không giải mã được từ cả hai nhánh** – chúng là thông tin thật sự độc lập, nhất quán với B7 (bộ
-dữ liệu đã loại biến thể vùng splice nên các feature này gần như không được dùng tới).
+Bốn điều đọc được:
 
-**Kết quả 3 – một luận điểm có lợi ngoài dự kiến.** AF **không** giải mã được từ embedding nào
-(R² ≤ 0,054). Đây là bằng chứng trực tiếp rằng `Drop_AF` và AF-dropout **thật sự** loại bỏ thông
-tin tần suất, chứ không phải model đi vòng và lấy lại AF từ embedding. Nên đưa câu này vào phần bảo
-vệ lựa chọn model ở §4.9.
+(a) Nhánh **protein** giải mã được tín hiệu bảo tồn và **giữ nguyên qua split** (phyloP100way
+0,471 → 0,400, mất 15%). Nhánh **DNA** thì khác hẳn: R² dương trong split rồi **âm** ngoài split
+(phyloP100way 0,153 → −0,148; GERP++_RS 0,062 → −0,147). Đây **không** phải "không mã hoá gì";
+đây là **mã hoá được nhưng không khái quát hoá**. Phân biệt này quan trọng vì nó đổi cách diễn
+giải trong bài: nhánh DNA không phải nhiễu trắng, mà là một biểu diễn **bám theo nhiễm sắc thể/
+locus** – học được quy luật cục bộ của chr trong `train3` rồi hỏng khi sang chr 10/15/20/Y.
 
-**Đạt hay không.** **Đạt, nhưng đổi kết luận so với giả thuyết của kế hoạch.** Khung bài theo D1
-(“protein-dominant, có kiểm chứng nhánh DNA không đóng góp”) nay có **cơ chế**, và cơ chế đó là:
-nhánh DNA chiếm một không gian gần trực giao với nhánh protein nhưng **không mang tín hiệu tuyến
-tính nào liên quan tới bảo tồn hay splicing** – nó thêm chiều chứ không thêm thông tin.
+(b) **Một ngoại lệ ngược chiều:** với **GERP++_NR** nhánh DNA giải mã **tốt hơn** nhánh protein ở
+cả hai phía (cv 0,332 so với 0,281; val 0,168 so với 0,124), và là mục tiêu duy nhất nhánh DNA giữ
+được R² dương ngoài split. Không được viết "nhánh DNA không mã hoá được gì" khi bảng có dòng này.
 
-**Hạn chế cần xử lý trước khi đưa vào bài.** Cả **66/66** lần fit đều chọn `alpha = 10.000`, tức
-là **chạm trần lưới alpha**. Với 3.840–7.680 chiều và ref/alt/delta gần cộng tuyến, R² âm của nhánh
-DNA có thể một phần do chưa đủ chính quy hoá. **Cần chạy lại với lưới mở rộng** (1e3 → 1e7) trước
-khi tuyên bố "nhánh DNA không mã hoá gì"; nếu R² vẫn âm thì kết luận mới vững.
+(c) Thêm DNA vào protein chỉ tăng rất ít trên Validation (0,400 → 0,420), dù trong split mức tăng
+lớn hơn (0,471 → 0,507) – lại đúng cùng một hiện tượng ở (a).
+
+(d) **SpliceAI không giải mã được từ cả hai nhánh** ở cả hai phía – chúng là thông tin thật sự độc
+lập, nhất quán với B7 (bộ dữ liệu đã loại biến thể vùng splice nên các feature này gần như không
+được dùng tới).
+
+**Kết quả 3 – một luận điểm có lợi ngoài dự kiến.** AF **không** giải mã được từ embedding nào, và
+lần này cả hai cột đều xác nhận (AF: cv −0,045/0,001, val −0,034/−0,012). Đây là bằng chứng trực
+tiếp rằng `Drop_AF` và AF-dropout **thật sự** loại bỏ thông tin tần suất, chứ không phải model đi
+vòng và lấy lại AF từ embedding. Nên đưa câu này vào phần bảo vệ lựa chọn model ở §4.9.
+
+**Đạt hay không.** **Đạt, nhưng đổi kết luận so với giả thuyết của kế hoạch, và đổi lần thứ hai so
+với bản 24/12.** Khung bài theo D1 (“protein-dominant, có kiểm chứng nhánh DNA không đóng góp”) nay
+có **cơ chế**, và cơ chế đó là: nhánh DNA chiếm một không gian gần trực giao với nhánh protein, mã
+hoá được tín hiệu bảo tồn **trong phạm vi nhiễm sắc thể đã thấy** nhưng không chuyển được sang
+nhiễm sắc thể mới – nó thêm chiều và thêm thông tin **không khái quát hoá được**, chứ không phải
+không thêm gì.
+
+### 4.11b Xử lý hạn chế đã nêu (27/12/2026)
+
+Bản 24/12 nêu hai hạn chế; cả hai đã sửa trong `controllers/38_embedding_redundancy_export.py`.
+**Script đã sửa xong và đã tự kiểm; cần chạy lại trên máy huấn luyện để lấy số mới.**
+
+**Hạn chế 1 – lưới alpha chạm trần.** Cả 66/66 lần fit đều chọn `alpha = 10.000`, tức là biên trên
+của lưới `(1, 10, 100, 1e3, 1e4)`. Khi alpha được chọn là **biên** chứ không phải **cực trị**, R²
+thu được chỉ là **cận dưới**, nên không thể tách "nhánh DNA không mã hoá được" khỏi "chưa chính quy
+hoá đủ".
+
+*Đã sửa thế nào.* Lưới mở rộng thành **23 giá trị, cách nhau nửa decade, từ 1e−2 đến 1e9** – nới cả
+hai đầu, vì một mục tiêu giải mã tốt có thể muốn alpha < 1 đúng như một mục tiêu giải mã kém muốn
+alpha > 1e4.
+
+*Tại sao lưới rộng gấp 4,6 lần mà không chạy lâu hơn.* Chi phí thật của `sklearn.linear_model.Ridge`
+nằm ở chỗ nó **tính lại `XᵀX` mỗi lần `fit`**, mà với 15.000 dòng × 7.680 cột thì riêng tích đó
+nặng hơn tất cả phần còn lại cộng lại – chính nó giới hạn lưới cũ ở 5 điểm. Hàm mới `_ridge_path`
+phân rã `XᵀX = V diag(s) Vᵀ` **một lần**, sau đó mỗi alpha chỉ là
+`w(α) = V diag(1/(s+α)) Vᵀ Xᵀy`, tức vài phép nhân ma trận nhỏ. Gọi đích danh driver
+divide-and-conquer của LAPACK (`scipy.linalg.eigh(driver="evd")`) vì trên ma trận 7.680×7.680 nó
+nhanh hơn mặc định của NumPy khoảng **3,3 lần** (2,17 s so với 7,26 s). Việc căn giữa làm bằng hiệu
+chỉnh hạng một thay vì sao chép ma trận thiết kế, để không gấp đôi bộ nhớ đỉnh.
+
+Đo ở đúng quy mô thật (15.472 dòng, một fold CV):
+
+| Nhánh | Mới, 23 alpha | Cũ, 5 alpha | Tỉ lệ |
+|---|---|---|---|
+| Chỉ DNA hoặc chỉ Protein (3.840 cột) | 2,8 s | 4,3 s | **0,65×** |
+| DNA+Protein (7.680 cột) | 20,7 s | 16,0 s | 1,29× |
+
+Tổng thời gian chạy xấp xỉ bằng lần chạy cũ, với lưới dày gấp 4,6 lần.
+
+*Chốt chặn để lỗi này không tái diễn.* Thêm cột `alpha_at_grid_edge` vào
+`feature_decodability.csv`; `t6_manifest.json` thêm `n_alpha_at_grid_edge` và
+`alpha_grid_saturated`; `T6_summary.md` có mục riêng "Alpha grid" liệt kê đích danh từng fit chạm
+biên; và cuối lần chạy in cảnh báo khung `!!!` nêu rõ "những R² đó là cận dưới, không phải ước
+lượng". Lần sau lưới có chạm trần thì không thể lọt.
+
+**Hạn chế 2 – chỉ báo cáo R² ngoài split.** Đây là hạn chế **tôi phát hiện thêm khi rà lại**, và nó
+nặng hơn hạn chế 1: bảng cũ chỉ in `r2_validation`, nên "mã hoá được nhưng không khái quát hoá" bị
+đọc nhầm thành "không mã hoá được" (xem Kết quả 2 ở trên).
+
+*Đã sửa thế nào.* `feature_decodability.csv` nay có đủ `cv_r2_fit_split`, `r2_validation` và
+`generalisation_gap`; `T6_summary.md` in **ba** bảng thay vì một (R² Validation, R² CV trong split,
+và khoảng cách giữa hai bảng), kèm câu giải thích rằng hai bảng phải đọc cùng nhau. Dòng log mỗi
+fit cũng in cả hai số.
+
+*Đã kiểm chứng thế nào.* Thêm cờ `--self-test`, **chạy được trên máy này** vì không cần embedding:
+
+1. `_ridge_path` so với `sklearn.linear_model.Ridge(fit_intercept=True)` trên 23 alpha, với ma
+   trận thiết kế cố ý dựng theo đúng dạng thật (`ref`, `alt ≈ ref + nhiễu 0,01`, `delta`) để điều
+   kiện số xấu tương đương: **lệch tuyệt đối lớn nhất 3,7e−10**.
+2. Lưới phải đủ rộng để lộ cực trị **bên trong**: trên dữ liệu có cực trị bên trong, tối ưu rơi vào
+   chỉ số 5/22 – đạt. Nếu rơi vào biên, self-test **ném lỗi**.
+3. Ngoài ra đã chạy một bài kiểm riêng so sánh toàn bộ `ridge_scores` bản mới với bản cũ
+   (vòng lặp `sklearn` nguyên văn) trên cùng dữ liệu giả, cùng lưới 5 alpha cũ: **trùng khít từng
+   số** (alpha, `cv_r2_fit_split`, `r2_validation`, `status`, `n_fit`, `n_eval`). Nghĩa là việc
+   thay bộ giải **không** làm đổi bất kỳ con số nào; chỉ lưới mới đổi. Cũng đã kiểm: cờ chạm biên
+   bật đúng khi ép lưới còn 2 điểm, và mục tiêu nhiễu trắng chuyển từ 1e4 (chạm trần) sang
+   3,16e5 (bên trong) khi dùng lưới mới – đúng hiện tượng cần sửa.
+
+*Còn phải làm.* Chạy lại trên máy huấn luyện:
+`python controllers/38_embedding_redundancy_export.py` (~30 phút). Hai kịch bản:
+
+- Nếu R² Validation của nhánh DNA **vẫn âm** với alpha tối ưu thật → kết luận ở Kết quả 2 đứng
+  vững và có thể đưa vào bài.
+- Nếu R² **chuyển dương** → phần lớn hiệu ứng là do chính quy hoá, và §4.11 phải viết lại lần nữa.
+
+Chưa chạy lại thì **không** trích số T6 nào vào bản thảo.
 
 **Ghi nhận thay đổi mã nguồn.** Bản chạy có 3 sửa đổi của anh Dũng, cả ba đều đúng và nên giữ:
 `map_location="cpu"` khi `torch.load`; ưu tiên file `*_spliceai.parquet` khi lấy mục tiêu (nếu
@@ -1065,7 +1149,7 @@ không thì 9 feature SpliceAI sẽ thiếu); và vector hoá Ridge đa mục ti
 
 | Task | Chặn bởi | Việc cần làm trên máy chủ | Ước lượng |
 |---|---|---|---|
-| ~~T6 · Trùng lặp DNA embedding (C2)~~ | **Đã chạy 24/12** (commit `f6b91ba`) | Kết quả đã về đầy đủ, xem §4.11. Việc còn lại: chạy lại với lưới alpha mở rộng (1e3→1e7) vì cả 66 lần fit đều chạm trần 10.000 | 30 phút |
+| T6 · Giải mã feature từ embedding (C2) | **Đã chạy 24/12** (commit `f6b91ba`); script đã sửa 27/12 nhưng **chưa chạy lại** | Chạy lại `python controllers/38_embedding_redundancy_export.py` để lấy số với lưới alpha 1e−2→1e9 (23 điểm) và cột R² trong-split; xem §4.11b | 30 phút |
 | T8 · Attention vs láng giềng 3D (C1) | **Script đã chạy xong 24/12**, nhưng 2 file `.parquet` kết quả **chưa về tới clone này** (bị `.gitignore` chặn, xem §5b) | Khi có `attention_per_variant.parquet` + `attention_mean_by_layer_head.parquet`: ghép với bảng per-residue của T7, tính khoảng cách Cα, contact < 8 Å, permutation test **trong cùng một offset** | 0,5 ngày sau khi có file |
 | T2 · Modality dropout nhánh DNA | Cần GPU | Bỏ cả luồng DNA hoặc protein với p = 0,2–0,3, thêm head chỉ dùng DNA với loss phụ 0,1–0,3 | 1–2 ngày GPU |
 | Sửa B1 (ProteinGym) | Cần VEP + token cache | Đảo bù allele cho gene strand −, dựng lại `alt_seq`, trích lại token DNA, chạy lại inference | 0,5 ngày |
